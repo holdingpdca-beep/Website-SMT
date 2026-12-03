@@ -1,0 +1,279 @@
+{
+    "brand": {
+        "name": "VOLARY",
+        "sub": "PT SERBA MAS TENTRAM",
+        "logo": "logo-volary.png",
+        "whatsapp": "628123456789"
+    },
+    "hero": {
+        "eyebrow": "VOLARY",
+        "title": "Timeless Elegance",
+        "lead": "For Every Special Moment",
+        "text": "More than jewelry, a symbol of your story.",
+        "cta": "EXPLORE COLLECTION",
+        "images": [
+            "assets/hero-1.svg",
+            "assets/hero-2.svg",
+            "assets/hero-3.svg"
+        ],
+        "interval": 4000
+    },
+    "features": [
+        {
+            "icon": "💎",
+            "title": "Jewelry & Logam Mulia",
+            "sub": "Berkualitas & Bersertifikat"
+        },
+        {
+            "icon": "📍",
+            "title": "5 Store",
+            "sub": "Locations"
+        },
+        {
+            "icon": "🤝",
+            "title": "Trusted",
+            "sub": "by Customers"
+        }
+    ],
+    "categories": [
+        {
+            "name": "Perhiasan",
+            "image": "assets/cat-0.svg",
+            "group": "jewelry"
+        },
+        {
+            "name": "Logam Mulia",
+            "image": "assets/cat-1.svg",
+            "group": "jewelry"
+        }
+    ],
+    "banner": {
+        "title": "A Brighter You",
+        "text": "JEWELRY THAT COMPLETES YOUR STORY",
+        "cta": "DISCOVER NOW",
+        "image": "assets/banner.svg"
+    },
+    "products": [
+        {
+            "id": "SMT-R001",
+            "name": "Classic Diamond Ring",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 8500000,
+            "image": "assets/prod-0.svg",
+            "material": "18K Gold",
+            "stone": "Natural Diamond",
+            "color": "Rose Gold / White Gold / Yellow Gold",
+            "size": "Available in all sizes",
+            "desc": "A timeless diamond ring with elegant design, perfect for life's most meaningful moments."
+        },
+        {
+            "id": "SMT-N015",
+            "name": "Luminous Necklace",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 6750000,
+            "image": "assets/prod-1.svg",
+            "material": "18K Gold",
+            "stone": "Natural Diamond",
+            "color": "White Gold",
+            "size": "45 cm",
+            "desc": "Kalung elegan dengan liontin berkilau untuk setiap momen istimewa."
+        },
+        {
+            "id": "SMT-E022",
+            "name": "Bloom Earrings",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 4200000,
+            "image": "assets/prod-2.svg",
+            "material": "18K Gold",
+            "stone": "Natural Diamond",
+            "color": "Yellow Gold",
+            "size": "One size",
+            "desc": "Anting berbentuk bunga yang anggun dan mewah."
+        },
+        {
+            "id": "SMT-B010",
+            "name": "Elegant Bracelet",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 5900000,
+            "image": "assets/prod-3.svg",
+            "material": "18K Gold",
+            "stone": "Natural Diamond",
+            "color": "Rose Gold",
+            "size": "17 cm",
+            "desc": "Gelang klasik dengan taburan berlian sepanjang lingkar."
+        },
+        {
+            "id": "SMT-R017",
+            "name": "Infinity Ring",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 7250000,
+            "image": "assets/prod-4.svg",
+            "material": "18K Gold",
+            "stone": "Natural Diamond",
+            "color": "Yellow Gold",
+            "size": "Available in all sizes",
+            "desc": "Cincin bermotif infinity, simbol cinta yang abadi."
+        },
+        {
+            "id": "SMT-N021",
+            "name": "Gold Necklace",
+            "category": "Perhiasan",
+            "type": "jewelry",
+            "price": 6100000,
+            "image": "assets/prod-5.svg",
+            "material": "18K Gold",
+            "stone": "Solitaire Diamond",
+            "color": "White Gold",
+            "size": "42 cm",
+            "desc": "Kalung emas dengan liontin solitaire yang menawan."
+        },
+        {
+            "id": "SMT-LM005",
+            "name": "Emas Batangan 5 gram",
+            "category": "Logam Mulia",
+            "type": "logam",
+            "price": 5850000,
+            "image": "assets/prod-6.svg",
+            "karat": "24K (99,99%)",
+            "weight": "5 gram",
+            "certificate": "Sertifikat Resmi",
+            "packaging": "Press CertiCard",
+            "desc": "Logam mulia emas batangan 5 gram bersertifikat, cocok untuk investasi."
+        },
+        {
+            "id": "SMT-LM010",
+            "name": "Emas Batangan 10 gram",
+            "category": "Logam Mulia",
+            "type": "logam",
+            "price": 11600000,
+            "image": "assets/prod-7.svg",
+            "karat": "24K (99,99%)",
+            "weight": "10 gram",
+            "certificate": "Sertifikat Resmi",
+            "packaging": "Press CertiCard",
+            "desc": "Emas batangan 10 gram bersertifikat, nilai investasi yang stabil."
+        }
+    ],
+    "promotions": [
+        {
+            "title": "Wedding Season",
+            "text": "Special Discount 20%",
+            "date": "1 - 30 September 2026",
+            "image": "assets/promo-0.svg"
+        },
+        {
+            "title": "Member Exclusive",
+            "text": "Get Special Offer Just for You",
+            "date": "",
+            "image": "assets/promo-1.svg"
+        },
+        {
+            "title": "New Collection",
+            "text": "Shine in Every Moment",
+            "date": "",
+            "image": "assets/promo-2.svg"
+        }
+    ],
+    "promoHero": {
+        "title": "Special Moments Special Offer",
+        "big": "30%",
+        "note": "DISC UP TO",
+        "sub": "for Selected Collections",
+        "cta": "SHOP NOW",
+        "image": "assets/promo-hero.svg"
+    },
+    "journal": [
+        {
+            "title": "How to Choose the Right Ring",
+            "date": "15 September 2026",
+            "image": "assets/journal-0.svg"
+        },
+        {
+            "title": "Jewelry Care Guide",
+            "date": "12 September 2026",
+            "image": "assets/journal-1.svg"
+        },
+        {
+            "title": "Gift Guide for Special Moments",
+            "date": "5 September 2026",
+            "image": "assets/journal-2.svg"
+        }
+    ],
+    "stores": [
+        {
+            "name": "VOLARY Jakarta",
+            "address": "Jl. Sudirman No. 123, Jakarta Pusat",
+            "hours": "Mon - Sun : 10.00 - 21.00",
+            "city": "Jakarta",
+            "maps": "",
+            "image": "assets/store-0.svg"
+        },
+        {
+            "name": "VOLARY Tangerang",
+            "address": "Jl. Serpong Raya No. 45, Tangerang",
+            "hours": "Mon - Sun : 10.00 - 21.00",
+            "city": "Tangerang",
+            "maps": "",
+            "image": "assets/store-1.svg"
+        },
+        {
+            "name": "VOLARY Bekasi",
+            "address": "Jl. Ahmad Yani No. 88, Bekasi",
+            "hours": "Mon - Sun : 10.00 - 21.00",
+            "city": "Bekasi",
+            "maps": "",
+            "image": "assets/store-2.svg"
+        },
+        {
+            "name": "VOLARY Depok",
+            "address": "Jl. Margonda Raya No. 12, Depok",
+            "hours": "Mon - Sun : 10.00 - 21.00",
+            "city": "Depok",
+            "maps": "",
+            "image": "assets/store-3.svg"
+        },
+        {
+            "name": "VOLARY Bogor",
+            "address": "Jl. Pajajaran No. 77, Bogor",
+            "hours": "Mon - Sun : 10.00 - 21.00",
+            "city": "Bogor",
+            "maps": "",
+            "image": "assets/store-4.svg"
+        }
+    ],
+    "about": {
+        "eyebrow": "OUR STORY",
+        "title": "More Than Jewelry, A Journey of Trust",
+        "text": "VOLARY was founded with a simple belief — that every piece carries a story. From a single store to a growing network of 5 locations, we now serve two trusted lines: fine jewelry and certified precious metals (logam mulia) — each teruji, bersertifikat, and ready to bring value to your everyday moments.",
+        "image": "assets/about.svg",
+        "quote": "Every moment is precious, and so are you.",
+        "timeline": [
+            {
+                "year": "2022",
+                "label": "VOLARY Founded"
+            },
+            {
+                "year": "2023",
+                "label": "Opened First Branch"
+            },
+            {
+                "year": "2024",
+                "label": "Expanded to More Locations"
+            },
+            {
+                "year": "2025",
+                "label": "Reached 3 Branches"
+            },
+            {
+                "year": "2026",
+                "label": "Now in 5 Branches"
+            }
+        ]
+    },
+    "settings": []
+}

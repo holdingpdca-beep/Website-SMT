@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — VOLARY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261203c">
+</head>
+<body class="admin-body">
+
+  <!-- ===== LOGIN ===== -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand" style="align-items:center;margin-bottom:20px">
+        <img src="logo-volary.png" alt="VOLARY" style="height:70px;width:auto">
+        <span class="sub" style="font-size:10px;letter-spacing:6px;color:var(--gold-dark);margin-top:4px">ADMIN PANEL</span>
+      </div>
+      <h3 style="font-family:var(--font-sans)">Login Admin</h3>
+      <p class="muted" style="font-size:13px">Masukkan password untuk mengelola website.</p>
+      <div class="field" style="text-align:left;margin-top:16px">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <p id="loginErr" class="muted" hidden style="color:var(--danger)">Password salah. Coba lagi.</p>
+      <button class="btn btn-block" id="loginBtn">Masuk</button>
+      <p class="muted" style="font-size:12px;margin-top:16px">Password default: <b>admin123</b> (ganti di menu Pengaturan)</p>
+      <a href="index.html" class="muted" style="font-size:13px;display:block;margin-top:8px">← Kembali ke website</a>
+    </div>
+  </div>
+
+  <!-- ===== APP ===== -->
+  <div id="appView" class="admin-shell" hidden>
+    <aside class="admin-side">
+      <div class="logo"><img src="logo-volary.png" alt="VOLARY" style="height:48px;width:auto;filter:brightness(0) invert(0.92)"></div>
+      <nav class="admin-nav">
+        <button data-p="dashboard" class="active">📊 Dashboard</button>
+        <button data-p="hero">🏠 Homepage</button>
+        <button data-p="products">💍 Produk</button>
+        <button data-p="categories">🗂️ Kategori</button>
+        <button data-p="promotions">🏷️ Promosi</button>
+        <button data-p="journal">📰 Journal</button>
+        <button data-p="stores">📍 Toko</button>
+        <button data-p="about">ℹ️ About Us</button>
+        <button data-p="settings">⚙️ Pengaturan</button>
+      </nav>
+      <div style="margin-top:24px;padding:0 8px">
+        <a href="index.html" target="_blank" class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px">Lihat Website ↗</a>
+        <button class="btn btn-ghost btn-sm btn-block" id="logoutBtn">Keluar</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <section id="panel-dashboard" class="admin-panel active"></section>
+      <section id="panel-hero" class="admin-panel"></section>
+      <section id="panel-products" class="admin-panel"></section>
+      <section id="panel-categories" class="admin-panel"></section>
+      <section id="panel-promotions" class="admin-panel"></section>
+      <section id="panel-journal" class="admin-panel"></section>
+      <section id="panel-stores" class="admin-panel"></section>
+      <section id="panel-about" class="admin-panel"></section>
+      <section id="panel-settings" class="admin-panel"></section>
+    </main>
+  </div>
+
+  <!-- ===== MODAL ===== -->
+  <div class="modal-back" id="modalBack">
+    <div class="modal">
+      <h3 id="modalTitle">Edit</h3>
+      <div id="modalBody"></div>
+      <div class="modal-acts">
+        <button class="btn btn-ghost" id="modalCloseBtn">Batal</button>
+        <button class="btn" id="modalSaveBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=20261203c"></script>
+  <script src="js/api.js?v=20261203c"></script>
+  <script src="js/admin.js?v=20261203c"></script>
+</body>
+</html>

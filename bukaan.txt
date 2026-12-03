@@ -1,0 +1,52 @@
+
+Semua file lengkap. Saya buka website-nya di browser agar Anda bisa langsung lihat:
+
+  Ran 1 shell command
+
+Selesai! ✅ Website SMT Jewelry sudah jadi dan terbuka di browser Anda.
+
+Yang sudah dibuat
+
+Semua tersimpan di folder C:\Users\USER\Documents\PDCA\SMT\PROJECT SMT\Website
+
+1. Situs Publik (siapa saja bisa lihat) — 6 halaman sesuai mockup:
+- index.html — Homepage (hero "Timeless Elegance", koleksi, banner)
+- collection.html — Koleksi produk dengan filter kategori
+- product.html — Detail produk + tombol Chat via WhatsApp
+- about.html — Tentang kami + timeline perjalanan
+- stores.html — 5 lokasi toko + link Google Maps
+- promotion.html — Promo & Journal
+
+2. Panel Admin (untuk update website) — admin.html
+- Login dengan password (default: admin123)
+- Bisa tambah/edit/hapus: produk, kategori, promo,epage, about, nomor WhatsApp, dan ganti password
+- Fitur Backup / Restore data
+
+Cara pakai
+
+- Buka index.html → website publik
+- Buka admin.html (atau klik "Admin Login" di foothan otomatis tampil di situs publik.
+- Panduan lengkap ada di file PANDUAN.md
+
+Satu hal penting yang perlu Anda putuskan
+
+Saat ini data tersimpan di browser komputer ini saja (localStorage). Jadi kalau admin update dari komputer A, pengunjung di
+komputer B belum tentu melihat perubahannya.
+
+Supaya satu data bisa dilihat semua orang lewat ining + pakai database online.
+
+Mau saya lanjutkan ke tahap online itu? Kalau ya,
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ☐ Langkah Berikut
+
+│ Untuk sekarang, apakah versi ini sudah cukup atau ine (diakses banyak orang, satu data bersama)?
+
+❯ 1. Cukup dulu versi ini
+     Pakai dulu versi offline yang sudah jadi. Bisa dilanjutkan online kapan saja nanti.
+  2. Lanjut ke versi online
+     Saya siapkan hosting + database gratis agar admin & pengunjung berbagi data yang sama lewat internet.
+  3. Perbaiki tampilan/isi dulu
+     Ada bagian desain atau konten yang mau diubah lebih dulu sebelum lanjut.
+  4. Type something.
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  5. Chat about this
