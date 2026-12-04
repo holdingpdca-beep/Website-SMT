@@ -23,13 +23,13 @@ function renderHome(data) {
       </div>
       <div class="hero-text">
         <div class="hero-text-inner">
-          <div class="eyebrow">${h.eyebrow}</div>
-          <h1>${h.title}</h1>
-          <p class="lead">${h.lead}</p>
-          <p class="muted">${h.text}</p>
+          <div class="eyebrow">${t(h.eyebrow)}</div>
+          <h1>${t(h.title)}</h1>
+          <p class="lead">${t(h.lead)}</p>
+          <p class="muted">${t(h.text)}</p>
           <div class="hero-cta">
-            <a href="stores.html" class="btn">Lihat Toko Kami →</a>
-            <a href="about.html" class="btn btn-outline">Tentang Kami</a>
+            <a href="stores.html" class="btn">${ui("hero_stores")} →</a>
+            <a href="about.html" class="btn btn-outline">${ui("hero_about")}</a>
           </div>
         </div>
       </div>
@@ -39,7 +39,7 @@ function renderHome(data) {
 
   document.getElementById("home-features").innerHTML = `
     <div class="container features">
-      ${data.features.map(f => `<div class="feature"><div class="fi">${f.icon}</div><b>${f.title}</b><small>${f.sub}</small></div>`).join("")}
+      ${data.features.map(f => `<div class="feature"><div class="fi">${f.icon}</div><b>${t(f.title)}</b><small>${t(f.sub)}</small></div>`).join("")}
     </div>`;
 
   // Bagian "Our Collection" (kartu kategori) DI-HOLD sementara — sengaja tidak dirender.
@@ -52,8 +52,8 @@ function renderHome(data) {
       <div class="banner">
         <div class="bmedia" style="background-image:url('${imgOf(b.image, 'A Brighter You')}')"></div>
         <div class="btext">
-          <h2>${b.title}</h2>
-          <p class="muted">${b.text}</p>
+          <h2>${t(b.title)}</h2>
+          <p class="muted">${t(b.text)}</p>
         </div>
       </div>
     </div>`;
@@ -115,14 +115,14 @@ function catCards(cats) {
 }
 
 function productCard(p, i) {
-  const t = PRODUCT_TYPES[productType(p)];
-  const price = t.showPrice ? `<div class="card-price">${rupiah(p.price)}</div>` : "";
+  const pt = PRODUCT_TYPES[productType(p)];
+  const price = pt.showPrice ? `<div class="card-price">${rupiah(p.price)}</div>` : "";
   return `
     <a class="product-card" href="product.html?id=${encodeURIComponent(p.id)}">
-      <div class="product-thumb" style="background-image:url('${imgOf(p.image, p.name, tone(i))}')"><span class="fav">♡</span></div>
+      <div class="product-thumb" style="background-image:url('${imgOf(p.image, t(p.name), tone(i))}')"><span class="fav">♡</span></div>
       <div class="product-body">
-        <div class="name">${p.name}</div>
-        <div class="pdesc">${p.desc || ""}</div>
+        <div class="name">${t(p.name)}</div>
+        <div class="pdesc">${t(p.desc) || ""}</div>
         ${price}
       </div>
     </a>`;
@@ -135,11 +135,11 @@ function renderProduct(data) {
   const el = document.getElementById("pd-root");
   if (!p) { el.innerHTML = `<p class="muted">Produk tidak ditemukan.</p>`; return; }
 
-  const img = imgOf(p.image, p.name);
-  const t = PRODUCT_TYPES[productType(p)];
-  const specRows = t.fields.map(f => `<dt>${f.label}</dt><dd>${p[f.key] || "-"}</dd>`).join("");
-  const priceHTML = t.showPrice ? `<div class="pd-price">${rupiah(p.price)}</div>` : "";
-  const trustHTML = t.trust.map(x => `<div>${x}</div>`).join("");
+  const img = imgOf(p.image, t(p.name));
+  const pt = PRODUCT_TYPES[productType(p)];
+  const specRows = pt.fields.map(f => `<dt>${f.label}</dt><dd>${t(p[f.key]) || "-"}</dd>`).join("");
+  const priceHTML = pt.showPrice ? `<div class="pd-price">${rupiah(p.price)}</div>` : "";
+  const trustHTML = pt.trust.map(x => `<div>${x}</div>`).join("");
   el.innerHTML = `
     <div class="pd">
       <div class="pd-gallery">
@@ -149,10 +149,10 @@ function renderProduct(data) {
         </div>
       </div>
       <div class="pd-info">
-        <div class="eyebrow">${t.label}</div>
-        <h1>${p.name}</h1>
+        <div class="eyebrow">${pt.label}</div>
+        <h1>${t(p.name)}</h1>
         ${priceHTML}
-        <p class="muted" style="margin-top:10px">${p.desc || ""}</p>
+        <p class="muted" style="margin-top:10px">${t(p.desc) || ""}</p>
         <dl class="spec">
           ${specRows}
         </dl>
@@ -162,7 +162,7 @@ function renderProduct(data) {
         <div style="display:flex;gap:12px;flex-wrap:wrap">
           <button class="btn" style="flex:1" onclick="alert('Ditambahkan ke keranjang (demo)')">ADD TO CART</button>
           <a class="btn btn-wa" style="flex:1;justify-content:center" target="_blank"
-             href="https://wa.me/${data.brand.whatsapp}?text=${encodeURIComponent('Halo VOLARY, saya tertarik dengan ' + p.name + ' (' + p.id + ')')}">CHAT VIA WHATSAPP</a>
+             href="https://wa.me/${data.brand.whatsapp}?text=${encodeURIComponent('Halo ' + t(data.brand.name) + ', saya tertarik dengan ' + t(p.name) + ' (' + p.id + ')')}">CHAT VIA WHATSAPP</a>
         </div>
         <div class="trust">
           ${trustHTML}
@@ -194,26 +194,26 @@ function renderAbout(data) {
     <section class="section">
       <div class="container about-hero">
         <div>
-          <div class="eyebrow">${a.eyebrow}</div>
-          <h1 style="font-size:48px">${a.title}</h1>
-          <p class="muted">${a.text}</p>
-          <a href="stores.html" class="btn btn-outline" style="margin-top:10px">OUR VALUES</a>
+          <div class="eyebrow">${t(a.eyebrow)}</div>
+          <h1 style="font-size:48px">${t(a.title)}</h1>
+          <p class="muted">${t(a.text)}</p>
+          <a href="stores.html" class="btn btn-outline" style="margin-top:10px">${ui("about_values")}</a>
         </div>
         <div class="media" style="background-image:url('${imgOf(a.image, 'Our Story')}')"></div>
       </div>
     </section>
     <section class="section" style="background:var(--cream-2)">
       <div class="container">
-        <div class="section-head"><h2>Our Journey</h2><div class="line"></div></div>
+        <div class="section-head"><h2>${ui("about_journey")}</h2><div class="line"></div></div>
         <div class="timeline">
-          ${a.timeline.map(t => `<div class="tl"><div class="year">${t.year}</div><div class="dot"></div><small>${t.label}</small></div>`).join("")}
+          ${a.timeline.map(tl => `<div class="tl"><div class="year">${t(tl.year)}</div><div class="dot"></div><small>${t(tl.label)}</small></div>`).join("")}
         </div>
       </div>
     </section>
     <section class="section">
       <div class="container center">
-        <p class="quote">“${a.quote}”</p>
-        <p class="eyebrow" style="margin-top:14px">— ${data.brand.name}</p>
+        <p class="quote">“${t(a.quote)}”</p>
+        <p class="eyebrow" style="margin-top:14px">— ${t(data.brand.name)}</p>
       </div>
     </section>`;
 }
@@ -226,28 +226,29 @@ function renderStores(data) {
 
   function draw() {
     const list = data.stores.filter(s => active === "All Locations" || s.city === active);
+    const chipLabel = c => c === "All Locations" ? ui("stores_all") : t(c);
     root.innerHTML = `
-      <div class="filters">${cities.map(c => `<button class="chip ${c === active ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
+      <div class="filters">${cities.map(c => `<button class="chip ${c === active ? "active" : ""}" data-c="${c}">${chipLabel(c)}</button>`).join("")}</div>
       <div class="stores">
         <div class="store-list">
           ${list.map((s, i) => `
             <div class="store-item">
-              <div class="simg" style="background-image:url('${imgOf(s.image, s.city, tone(i))}')"></div>
+              <div class="simg" style="background-image:url('${imgOf(s.image, t(s.city), tone(i))}')"></div>
               <div>
-                <h4>📍 ${s.name}</h4>
-                <div class="muted" style="font-size:13px">${s.address}</div>
-                <div class="muted" style="font-size:13px">${s.hours}</div>
+                <h4>📍 ${t(s.name)}</h4>
+                <div class="muted" style="font-size:13px">${t(s.address)}</div>
+                <div class="muted" style="font-size:13px">${t(s.hours)}</div>
                 <div class="acts">
-                  <a class="btn btn-ghost btn-sm" target="_blank" href="${s.maps || ('https://www.google.com/maps/search/' + encodeURIComponent(s.name + ' ' + s.address))}">View on Maps</a>
+                  <a class="btn btn-ghost btn-sm" target="_blank" href="${s.maps || ('https://www.google.com/maps/search/' + encodeURIComponent(t(s.name) + ' ' + t(s.address)))}">${ui("stores_maps")}</a>
                 </div>
               </div>
             </div>`).join("")}
         </div>
         <div class="map-box">
           <div>
-            <div style="font-family:var(--font-serif);font-size:26px;color:var(--gold-dark)">${data.stores.length} Store Locations</div>
-            <p class="muted">Across Indonesia</p>
-            <p class="muted" style="font-size:13px">${data.stores.map(s => s.city).join(" · ")}</p>
+            <div style="font-family:var(--font-serif);font-size:26px;color:var(--gold-dark)">${data.stores.length} ${ui("stores_locations")}</div>
+            <p class="muted">${ui("stores_across")}</p>
+            <p class="muted" style="font-size:13px">${data.stores.map(s => t(s.city)).join(" · ")}</p>
           </div>
         </div>
       </div>`;
@@ -265,11 +266,11 @@ function renderPromotion(data) {
         <div class="promo-hero">
           <div class="ptext">
             <div class="eyebrow">Special Offer</div>
-            <h2 style="font-size:34px">${ph2.title}</h2>
-            <div class="muted">${ph2.note}</div>
-            <div class="big">${ph2.big}</div>
-            <div class="muted">${ph2.sub}</div>
-            <a href="collection.html" class="btn" style="margin-top:14px">${ph2.cta} →</a>
+            <h2 style="font-size:34px">${t(ph2.title)}</h2>
+            <div class="muted">${t(ph2.note)}</div>
+            <div class="big">${t(ph2.big)}</div>
+            <div class="muted">${t(ph2.sub)}</div>
+            <a href="collection.html" class="btn" style="margin-top:14px">${t(ph2.cta)} →</a>
           </div>
           <div class="hero-media" style="min-height:280px;background-image:url('${imgOf(ph2.image, 'Special Offer')}')"></div>
         </div>
@@ -295,10 +296,10 @@ function renderPromotion(data) {
 function infoCard(x, i) {
   return `
     <div class="info-card">
-      <div class="im" style="background-image:url('${imgOf(x.image, x.title, tone(i))}')"></div>
+      <div class="im" style="background-image:url('${imgOf(x.image, t(x.title), tone(i))}')"></div>
       <div class="ib">
-        <b>${x.title}</b>
-        <div style="margin-top:6px">${x.text ? '<div class="muted" style="font-size:14px">' + x.text + '</div>' : ''}</div>
+        <b>${t(x.title)}</b>
+        <div style="margin-top:6px">${t(x.text) ? '<div class="muted" style="font-size:14px">' + t(x.text) + '</div>' : ''}</div>
         ${x.date ? `<small>${x.date}</small>` : ''}
       </div>
     </div>`;

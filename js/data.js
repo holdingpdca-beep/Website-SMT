@@ -7,6 +7,27 @@
 const SMT_KEY = "smt_jewelry_data_v1";
 const SMT_AUTH = "smt_admin_logged_in";
 
+/* ============================================================
+   DWIBAHASA (Indonesia / English)
+   ------------------------------------------------------------
+   - getLang()/setLang(): bahasa aktif, tersimpan di localStorage.
+   - t(v): ambil teks sesuai bahasa. Nilai bisa berupa:
+       • teks biasa (data lama)         -> dipakai apa adanya
+       • objek { id: "...", en: "..." } -> dipilih sesuai bahasa
+     Jadi AMAN untuk data lama: teks yang belum diterjemahkan
+     tetap tampil (tidak hilang).
+   ============================================================ */
+const SMT_LANG_KEY = "smt_lang";
+function getLang() { try { return localStorage.getItem(SMT_LANG_KEY) || "id"; } catch (e) { return "id"; } }
+function setLang(l) { try { localStorage.setItem(SMT_LANG_KEY, l === "en" ? "en" : "id"); } catch (e) {} }
+function t(v, lang) {
+  lang = lang || getLang();
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    return v[lang] ?? v.id ?? v.en ?? "";
+  }
+  return (v == null) ? "" : v;
+}
+
 /* Placeholder gambar (SVG) — dipakai bila admin belum mengisi URL gambar */
 function ph(label, tone) {
   tone = tone || "#e7dcc9";

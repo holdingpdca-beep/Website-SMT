@@ -146,17 +146,28 @@ function renderHeroForm() {
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Teks Hero Utama</h3>
-      ${inp("Eyebrow (teks kecil atas)", "h_eyebrow", h.eyebrow)}
-      ${inp("Judul Besar", "h_title", h.title)}
-      ${inp("Sub-judul", "h_lead", h.lead)}
-      ${inp("Deskripsi", "h_text", h.text)}
-      ${inp("Teks Tombol", "h_cta", h.cta)}
+      ${inp2("Eyebrow (teks kecil atas)", "h_eyebrow", h.eyebrow)}
+      ${inp2("Judul Besar", "h_title", h.title)}
+      ${inp2("Sub-judul", "h_lead", h.lead)}
+      ${inp2("Deskripsi", "h_text", h.text)}
+      ${inp2("Teks Tombol", "h_cta", h.cta)}
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-sans)">Fitur / Keunggulan (3 kotak di homepage)</h3>
+      <p class="muted" style="font-size:13px;margin-top:-4px">Mis. "Jewelry & Logam Mulia", "5 Store", "Trusted".</p>
+      ${(D.features || []).map((f, i) => `
+        <div class="grid-2">
+          ${inp("Ikon " + (i + 1) + " (emoji)", "f_icon" + i, f.icon)}
+          ${inp2("Judul " + (i + 1), "f_title" + i, f.title)}
+        </div>
+        ${inp2("Keterangan " + (i + 1), "f_sub" + i, f.sub)}
+        <div class="line" style="margin:8px 0 14px"></div>`).join("")}
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Banner "A Brighter You"</h3>
-      ${inp("Judul", "b_title", b.title)}
-      ${inp("Teks", "b_text", b.text)}
-      ${inp("Teks Tombol", "b_cta", b.cta)}
+      ${inp2("Judul", "b_title", b.title)}
+      ${inp2("Teks", "b_text", b.text)}
+      ${inp2("Teks Tombol", "b_cta", b.cta)}
       ${inpImage("Gambar Banner", "b_image", b.image)}
     </div>
     <button class="btn" onclick="saveHero()">Simpan Perubahan Teks</button>`;
@@ -208,9 +219,10 @@ function moveHeroImg(i, dir) {
 }
 function saveHero() {
   const secs = Math.max(1, Number(val("h_interval")) || 4);
-  D.hero.eyebrow = val("h_eyebrow"); D.hero.title = val("h_title"); D.hero.lead = val("h_lead");
-  D.hero.text = val("h_text"); D.hero.cta = val("h_cta"); D.hero.interval = secs * 1000;
-  D.banner = { title: val("b_title"), text: val("b_text"), cta: val("b_cta"), image: val("b_image") };
+  D.hero.eyebrow = val2("h_eyebrow"); D.hero.title = val2("h_title"); D.hero.lead = val2("h_lead");
+  D.hero.text = val2("h_text"); D.hero.cta = val2("h_cta"); D.hero.interval = secs * 1000;
+  D.features = (D.features || []).map((_, i) => ({ icon: val("f_icon" + i), title: val2("f_title" + i), sub: val2("f_sub" + i) }));
+  D.banner = { title: val2("b_title"), text: val2("b_text"), cta: val2("b_cta"), image: val("b_image") };
   persist();
 }
 
@@ -374,7 +386,7 @@ function renderStoresTable() {
     <table class="data-table">
       <thead><tr><th>Nama</th><th>Kota</th><th>Alamat</th><th></th></tr></thead>
       <tbody>${D.stores.map((s, i) => `
-        <tr><td>${s.name}</td><td><span class="tag">${s.city}</span></td><td class="muted">${s.address}</td>
+        <tr><td>${s.name}</td><td><span class="tag">${s.city}</span></td><td class="muted">${t(s.address)}</td>
         <td><div class="row-acts">
           <button class="btn btn-ghost btn-sm" onclick="editStore(${i})">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="delStore(${i})">Hapus</button>
@@ -384,13 +396,13 @@ function renderStoresTable() {
 function editStore(i) {
   const s = i < 0 ? { name: "", city: "", address: "", hours: "Mon - Sun : 10.00 - 21.00", maps: "", image: "" } : D.stores[i];
   openModal(i < 0 ? "Tambah Toko" : "Edit Toko", `
-    <div class="grid-2">${inp("Nama Toko", "s_name", s.name)}${inp("Kota", "s_city", s.city)}</div>
-    ${inp("Alamat", "s_address", s.address)}
-    ${inp("Jam Buka", "s_hours", s.hours)}
+    <div class="grid-2">${inp("Nama Toko", "s_name", s.name)}${inp("Kota (untuk filter)", "s_city", s.city)}</div>
+    ${inp2("Alamat", "s_address", s.address)}
+    ${inp2("Jam Buka", "s_hours", s.hours)}
     ${inp("Link Google Maps", "s_maps", s.maps, "Kosongkan untuk pencarian otomatis")}
     ${inpImage("Gambar Toko", "s_image", s.image)}
   `, () => {
-    const obj = { name: val("s_name"), city: val("s_city"), address: val("s_address"), hours: val("s_hours"), maps: val("s_maps"), image: val("s_image") };
+    const obj = { name: val("s_name"), city: val("s_city"), address: val2("s_address"), hours: val2("s_hours"), maps: val("s_maps"), image: val("s_image") };
     if (i < 0) D.stores.push(obj); else D.stores[i] = obj; saveData(D); closeModal(); renderStoresTable(); toast("✔ Toko disimpan");
   });
 }
@@ -402,23 +414,28 @@ function renderAboutForm() {
   document.getElementById("panel-about").innerHTML = `
     <div class="admin-topbar"><h2 style="font-family:var(--font-sans)">About Us</h2></div>
     <div class="card">
-      ${inp("Eyebrow", "a_eyebrow", a.eyebrow)}
-      ${inp("Judul", "a_title", a.title)}
-      ${txt("Cerita / Teks", "a_text", a.text)}
+      ${inp2("Eyebrow", "a_eyebrow", a.eyebrow)}
+      ${inp2("Judul", "a_title", a.title)}
+      ${txt2("Cerita / Teks", "a_text", a.text)}
       ${inpImage("Gambar", "a_image", a.image)}
-      ${inp("Kutipan (Quote)", "a_quote", a.quote)}
+      ${inp2("Kutipan (Quote)", "a_quote", a.quote)}
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Timeline (5 titik)</h3>
       <div id="tl-rows">
-        ${a.timeline.map((t, i) => `<div class="grid-2">${inp("Tahun " + (i+1), "tl_y" + i, t.year)}${inp("Keterangan " + (i+1), "tl_l" + i, t.label)}</div>`).join("")}
+        ${a.timeline.map((tl, i) => `
+          <div class="field" style="margin-bottom:6px">
+            <div class="grid-2">${inp("Tahun " + (i+1), "tl_y" + i, t(tl.year, "id"))}<div></div></div>
+            ${inp2("Keterangan " + (i+1), "tl_l" + i, tl.label)}
+          </div>
+          <div class="line" style="margin:4px 0 12px"></div>`).join("")}
       </div>
     </div>
     <button class="btn" onclick="saveAbout()">Simpan Perubahan</button>`;
 }
 function saveAbout() {
-  const tl = D.about.timeline.map((_, i) => ({ year: val("tl_y" + i), label: val("tl_l" + i) }));
-  D.about = { eyebrow: val("a_eyebrow"), title: val("a_title"), text: val("a_text"), image: val("a_image"), quote: val("a_quote"), timeline: tl };
+  const tl = D.about.timeline.map((_, i) => ({ year: val("tl_y" + i), label: val2("tl_l" + i) }));
+  D.about = { eyebrow: val2("a_eyebrow"), title: val2("a_title"), text: val2("a_text"), image: val("a_image"), quote: val2("a_quote"), timeline: tl };
   persist();
 }
 
@@ -487,6 +504,33 @@ function importJSON(e) {
 
 /* ---------- Helper form ---------- */
 function val(id) { const el = document.getElementById(id); return el ? el.value : ""; }
+
+/* ---------- Helper form DWIBAHASA (Indonesia + English) ----------
+   val2(base) -> { id, en } dari dua input <base>_id dan <base>_en.
+   inp2/txt2 -> satu label dengan dua kolom (Indonesia & English),
+   terisi otomatis dari data lama (t() menangani teks biasa & {id,en}). */
+function val2(base) { return { id: val(base + "_id"), en: val(base + "_en") }; }
+function inp2(label, base, value, hint) {
+  const vi = String(t(value, "id") ?? "").replace(/"/g, "&quot;");
+  const ve = String(t(value, "en") ?? "").replace(/"/g, "&quot;");
+  return `<div class="field">
+    <label>${label}</label>
+    <div class="grid-2" style="gap:10px">
+      <div><input id="${base}_id" value="${vi}"><small class="muted">🇮🇩 Indonesia</small></div>
+      <div><input id="${base}_en" value="${ve}"><small class="muted">🇬🇧 English</small></div>
+    </div>
+    ${hint ? `<small class="muted">${hint}</small>` : ""}
+  </div>`;
+}
+function txt2(label, base, value) {
+  return `<div class="field">
+    <label>${label}</label>
+    <div class="grid-2" style="gap:10px">
+      <div><textarea id="${base}_id">${String(t(value, "id") ?? "")}</textarea><small class="muted">🇮🇩 Indonesia</small></div>
+      <div><textarea id="${base}_en">${String(t(value, "en") ?? "")}</textarea><small class="muted">🇬🇧 English</small></div>
+    </div>
+  </div>`;
+}
 function inp(label, id, value, hint) {
   return `<div class="field"><label>${label}</label><input id="${id}" value="${String(value ?? "").replace(/"/g, "&quot;")}">${hint ? `<small class="muted">${hint}</small>` : ""}</div>`;
 }

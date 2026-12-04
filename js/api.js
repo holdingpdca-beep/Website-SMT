@@ -109,6 +109,7 @@ async function smtBoot(renderFn) {
     console.warn("Tidak bisa memuat data dari server — memakai data contoh. Pastikan XAMPP (Apache + MySQL) menyala.", e);
   }
   window.SMT_DATA = data;
+  window.SMT_RENDER = (typeof renderFn === "function") ? renderFn : null; // dipakai saat ganti bahasa
   if (typeof mountLayout === "function") mountLayout(data);
   if (typeof renderFn === "function") renderFn(data);
 }
