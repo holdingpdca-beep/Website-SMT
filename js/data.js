@@ -28,6 +28,32 @@ function t(v, lang) {
   return (v == null) ? "" : v;
 }
 
+/* ============================================================
+   KEAMANAN OUTPUT (anti-XSS) — WAJIB dipakai setiap kali
+   memasukkan nilai dari database/admin ke dalam HTML.
+   ------------------------------------------------------------
+   - esc(s)     : amankan teks biasa (nama produk, judul, dll)
+   - safeUrl(u) : hanya izinkan URL gambar/link yang aman
+   - cssUrl(u)  : aman dipakai di style="background-image:url('...')"
+   - waDigits(v): nomor WhatsApp hanya angka
+   ============================================================ */
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function safeUrl(u) {
+  u = String(u == null ? "" : u).trim();
+  return /^(https?:\/\/|uploads\/|assets\/|foto\/|logo-volary\.png|data:image\/)/i.test(u) ? u : "";
+}
+function cssUrl(u) {
+  // netralkan karakter yang bisa keluar dari url('...') di dalam atribut style
+  return safeUrl(u).replace(/[()'"\\\s]/g, encodeURIComponent);
+}
+function waDigits(v) {
+  return String(v == null ? "" : v).replace(/\D/g, "");
+}
+
 /* Placeholder gambar (SVG) — dipakai bila admin belum mengisi URL gambar */
 function ph(label, tone) {
   tone = tone || "#e7dcc9";
@@ -111,7 +137,7 @@ const SMT_DEFAULT = {
       { year: "2026", label: "Now in 5 Branches" }
     ]
   },
-  settings: { adminPassword: "admin123" }
+  settings: { adminPassword: "" } /* password admin TIDAK disimpan di sini — diverifikasi di server */
 };
 
 /* ---------- Storage helpers ---------- */

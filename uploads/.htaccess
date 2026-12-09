@@ -1,0 +1,28 @@
+# ============================================================
+# SMT JEWELRY — Keamanan folder uploads (M-3)
+# Folder ini HANYA untuk gambar. Matikan eksekusi script apa pun
+# sebagai pertahanan berlapis bila ada file berbahaya yang lolos.
+# ============================================================
+
+Options -Indexes -ExecCGI
+
+# Matikan mesin PHP di folder ini
+<IfModule mod_php.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+  php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+  php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
+
+# Tolak akses langsung ke file yang bisa dieksekusi/berbahaya
+<FilesMatch "\.(php|phtml|phar|php[0-9]|html?|svg|js|cgi|pl)$">
+  Require all denied
+</FilesMatch>
+
+Header set X-Content-Type-Options "nosniff"

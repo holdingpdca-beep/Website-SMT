@@ -1,0 +1,54 @@
+# ============================================================
+# SMT JEWELRY — Konfigurasi Apache (keamanan)
+# Butuh modul: mod_headers, mod_rewrite (aktif default di XAMPP/Apache 2.4)
+# ============================================================
+
+# --- Matikan directory listing (M-8) ---
+Options -Indexes
+
+# --- Halaman error kustom (checklist #11) ---
+ErrorDocument 404 /404.html
+
+# --- Batas ukuran body request (L-8) ---
+# 12 MB (cukup untuk upload gambar 6 MB dalam bentuk base64)
+LimitRequestBody 12582912
+
+# --- Security headers (M-4) ---
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # HSTS: hanya efektif di HTTPS. Aman dibiarkan; aktif saat sudah pakai SSL (H-5).
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  # Content-Security-Policy. Catatan: 'unsafe-inline' pada script masih dipakai
+  # karena ada <script>smtBoot(...)</script> & onclick inline. Untuk hardening
+  # lanjutan, pindahkan itu ke file .js lalu hapus 'unsafe-inline' dari script-src.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# --- Blokir akses ke folder .git (H-4) ---
+RedirectMatch 404 /\.git
+
+# --- Blokir unduhan file dokumen/internal (H-4) ---
+<FilesMatch "\.(md|txt|log|sql)$">
+  Require all denied
+</FilesMatch>
+
+# --- Lindungi file konfigurasi & data mentah di folder api/ (M-8) ---
+<FilesMatch "^(config|db)\.php$">
+  Require all denied
+</FilesMatch>
+<FilesMatch "\.json$">
+  Require all denied
+</FilesMatch>
+
+# --- Cache aset statis (checklist #14) ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 7 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>

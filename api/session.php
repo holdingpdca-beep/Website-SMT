@@ -1,4 +1,5 @@
 <?php
-/* SMT JEWELRY — Cek status login admin */
+/* SMT JEWELRY — Cek status login admin + beri token CSRF */
 require_once __DIR__ . '/config.php';
-json_out(['authed' => !empty($_SESSION['smt_admin'])]);
+$authed = session_active();
+json_out(['authed' => $authed, 'csrf' => $authed ? csrf_token() : null]);

@@ -1,0 +1,24 @@
+# ============================================================
+# SMT JEWELRY — File yang TIDAK boleh ikut ke repo / produksi (H-4)
+# ============================================================
+
+# Dokumen internal & audit (berisi celah / info sensitif)
+AUDIT-SECURITY.md
+GO-LIVE-CHECKLIST.md
+bukaan.txt
+
+# Password admin awal yang dibuat otomatis saat setup (C-1)
+api/INITIAL-ADMIN-PASSWORD.txt
+
+# Gambar/aset kerja yang tidak dipakai website
+ChatGPT Image*.png
+Cara Buka*.png
+
+# File gambar yang diupload admin (sebaiknya di-backup terpisah, bukan di git)
+uploads/*
+!uploads/.htaccess
+
+# File sistem
+Thumbs.db
+desktop.ini
+.DS_Store

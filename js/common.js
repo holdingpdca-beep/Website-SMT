@@ -98,9 +98,9 @@ function renderHeader(data) {
     <header class="site-header">
       <div class="container nav">
         <a href="index.html" class="brand">
-          ${data.brand.logo
-            ? `<img class="brand-logo" src="${data.brand.logo}" alt="${t(data.brand.name)}">`
-            : `<span class="logo">${t(data.brand.name)}</span><span class="sub">${t(data.brand.sub)}</span>`}
+          ${safeUrl(data.brand.logo)
+            ? `<img class="brand-logo" src="${esc(safeUrl(data.brand.logo))}" alt="${esc(t(data.brand.name))}">`
+            : `<span class="logo">${esc(t(data.brand.name))}</span><span class="sub">${esc(t(data.brand.sub))}</span>`}
         </a>
         <nav class="nav-links" id="navLinks">${links}</nav>
         <div class="nav-icons">
@@ -119,14 +119,15 @@ function renderHeader(data) {
 function renderFooter(data) {
   const el = document.getElementById("site-footer");
   if (!el) return;
-  const cities = data.stores.map(s => `<a href="stores.html">${t(s.city)}</a>`).join("");
+  const cities = data.stores.map(s => `<a href="stores.html">${esc(t(s.city))}</a>`).join("");
+  const wa = waDigits(data.brand && data.brand.whatsapp);
   el.innerHTML = `
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
-          ${data.brand.logo
-            ? `<img class="footer-logo" src="${data.brand.logo}" alt="${t(data.brand.name)}">`
-            : `<div class="logo">${t(data.brand.name)} <span style="font-size:12px;letter-spacing:4px">${t(data.brand.sub)}</span></div>`}
+          ${safeUrl(data.brand.logo)
+            ? `<img class="footer-logo" src="${esc(safeUrl(data.brand.logo))}" alt="${esc(t(data.brand.name))}">`
+            : `<div class="logo">${esc(t(data.brand.name))} <span style="font-size:12px;letter-spacing:4px">${esc(t(data.brand.sub))}</span></div>`}
           <p class="muted" style="max-width:260px;margin-top:12px">${ui("f_tagline")}</p>
         </div>
         <div>
@@ -141,11 +142,11 @@ function renderFooter(data) {
         </div>
         <div>
           <h4>${ui("f_contact")}</h4>
-          <a href="https://wa.me/${data.brand.whatsapp}" target="_blank">WhatsApp: +${data.brand.whatsapp}</a>
+          <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp: +${esc(wa)}</a>
           <a href="stores.html">${data.stores.length} ${ui("f_locations")}</a>
         </div>
       </div>
-      <div class="footer-bottom">© ${new Date().getFullYear()} ${t(data.brand.name)} ${t(data.brand.sub)} — Serba Mulia Group. ${ui("f_rights")}</div>
+      <div class="footer-bottom">© ${new Date().getFullYear()} ${esc(t(data.brand.name))} ${esc(t(data.brand.sub))} — Serba Mulia Group. ${ui("f_rights")}</div>
     </footer>`;
 }
 

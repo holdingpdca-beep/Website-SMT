@@ -1,13 +1,18 @@
 <?php
-/* SMT JEWELRY — Reset konten ke tampilan awal (butuh login) */
+/* SMT JEWELRY — Reset konten ke tampilan awal (butuh login + POST + CSRF — H-2) */
 require_once __DIR__ . '/db.php';
+require_post();
 require_auth();
+require_csrf();
 $pdo = db();
 
 $def = @file_get_contents(__DIR__ . '/default-content.json');
 if ($def === false) $def = '{}';
+$data = json_decode($def, true);
+if (!is_array($data)) $data = [];
 
-$st = $pdo->prepare("UPDATE site_content SET data = ?, updated_at = NOW() WHERE id = 1");
-$st->execute([$def]);
+/* Lewat save_content agar perubahan ini juga tercatat di riwayat (M-6),
+   sehingga reset yang tidak sengaja masih bisa dipulihkan. */
+save_content($pdo, $data, 'reset');
 
 json_out(['ok' => true]);

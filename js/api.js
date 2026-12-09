@@ -6,11 +6,19 @@
 
 const SMT_API = {
   base: "api/",
+  csrf: null, // token keamanan (diisi setelah login / cek sesi)
 
   async _json(res) {
     let j = null;
     try { j = await res.json(); } catch (e) { j = null; }
     return j;
+  },
+
+  /* Header untuk request POST yang mengubah data (JSON + token CSRF) */
+  _postHeaders() {
+    const h = { "Content-Type": "application/json" };
+    if (this.csrf) h["X-CSRF-Token"] = this.csrf;
+    return h;
   },
 
   /* Ambil seluruh konten website */
@@ -26,7 +34,7 @@ const SMT_API = {
     const res = await fetch(this.base + "content.php", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: this._postHeaders(),
       body: JSON.stringify(data),
     });
     const j = await this._json(res);
@@ -43,7 +51,7 @@ const SMT_API = {
     const res = await fetch(this.base + "upload.php", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: this._postHeaders(),
       body: JSON.stringify({ image: dataUrl }),
     });
     const j = await this._json(res);
@@ -58,18 +66,28 @@ const SMT_API = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ password }),
     });
-    return (await this._json(res)) || { ok: false };
+    const j = (await this._json(res)) || { ok: false };
+    if (j && j.ok && j.csrf) this.csrf = j.csrf;
+    return j;
   },
 
   async logout() {
-    try { await fetch(this.base + "logout.php", { method: "POST", credentials: "same-origin" }); }
-    catch (e) {}
+    try {
+      await fetch(this.base + "logout.php", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: this.csrf ? { "X-CSRF-Token": this.csrf } : {},
+      });
+    } catch (e) {}
+    this.csrf = null;
   },
 
   async session() {
     try {
       const res = await fetch(this.base + "session.php", { credentials: "same-origin" });
-      return (await this._json(res)) || { authed: false };
+      const j = (await this._json(res)) || { authed: false };
+      if (j && j.csrf) this.csrf = j.csrf;
+      return j;
     } catch (e) { return { authed: false }; }
   },
 
@@ -77,7 +95,7 @@ const SMT_API = {
     const res = await fetch(this.base + "password.php", {
       method: "POST",
       credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
+      headers: this._postHeaders(),
       body: JSON.stringify({ password }),
     });
     const j = await this._json(res);
@@ -86,7 +104,11 @@ const SMT_API = {
   },
 
   async reset() {
-    const res = await fetch(this.base + "reset.php", { method: "POST", credentials: "same-origin" });
+    const res = await fetch(this.base + "reset.php", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: this.csrf ? { "X-CSRF-Token": this.csrf } : {},
+    });
     const j = await this._json(res);
     if (!res.ok || !j || !j.ok) throw new Error((j && j.error) || "Gagal reset");
     return j;

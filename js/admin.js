@@ -179,7 +179,7 @@ function renderHeroImagesList() {
   if (!imgs.length) { wrap.innerHTML = `<div class="img-empty">Belum ada gambar. Klik "Upload Gambar" untuk menambahkan.</div>`; return; }
   wrap.innerHTML = imgs.map((src, i) => `
     <div class="img-tile">
-      <div class="thumb" style="background-image:url('${src}')"></div>
+      <div class="thumb" style="background-image:url('${cssUrl(src)}')"></div>
       <div class="bar">
         <button onclick="moveHeroImg(${i},-1)" ${i === 0 ? "disabled style=opacity:.4" : ""}>←</button>
         <button onclick="moveHeroImg(${i},1)" ${i === imgs.length - 1 ? "disabled style=opacity:.4" : ""}>→</button>
@@ -238,7 +238,7 @@ function renderProductsTable() {
       <tbody>
         ${D.products.map((p, i) => `
           <tr>
-            <td>${p.id}</td><td>${p.name}</td><td><span class="tag">${PRODUCT_TYPES[productType(p)].label}</span></td><td><span class="tag">${p.category}</span></td><td>${rupiah(p.price)}</td>
+            <td>${esc(p.id)}</td><td>${esc(t(p.name))}</td><td><span class="tag">${esc(PRODUCT_TYPES[productType(p)].label)}</span></td><td><span class="tag">${esc(p.category)}</span></td><td>${rupiah(p.price)}</td>
             <td><div class="row-acts">
               <button class="btn btn-ghost btn-sm" onclick="editProduct(${i})">Edit</button>
               <button class="btn btn-danger btn-sm" onclick="delProduct(${i})">Hapus</button>
@@ -258,7 +258,7 @@ function specFieldsHTML(type, p) {
 function editProduct(i) {
   const p = i < 0 ? { id: "SMT-", name: "", category: D.categories[0]?.name || "Rings", type: "jewelry", price: 0, image: "", material: "18K Gold", stone: "Natural Diamond", color: "", size: "", desc: "" } : D.products[i];
   const type = productType(p);
-  const catOpts = D.categories.map(c => `<option ${c.name === p.category ? "selected" : ""}>${c.name}</option>`).join("");
+  const catOpts = D.categories.map(c => `<option ${c.name === p.category ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   const typeOpts = Object.keys(PRODUCT_TYPES).map(k => `<option value="${k}" ${k === type ? "selected" : ""}>${PRODUCT_TYPES[k].label}</option>`).join("");
   openModal(i < 0 ? "Tambah Produk" : "Edit Produk", `
     <div class="grid-2">
@@ -296,7 +296,7 @@ function renderCategoriesTable() {
     <table class="data-table">
       <thead><tr><th>Nama</th><th>Grup</th><th>Gambar</th><th></th></tr></thead>
       <tbody>${D.categories.map((c, i) => `
-        <tr><td>${c.name}</td><td><span class="tag">${catGroup(c) === "electronics" ? "Elektronik" : "Jewelry"}</span></td><td class="muted">${c.image || "(placeholder)"}</td>
+        <tr><td>${esc(c.name)}</td><td><span class="tag">${catGroup(c) === "electronics" ? "Elektronik" : "Jewelry"}</span></td><td class="muted">${esc(c.image) || "(placeholder)"}</td>
         <td><div class="row-acts">
           <button class="btn btn-ghost btn-sm" onclick="editCat(${i})">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="delCat(${i})">Hapus</button>
@@ -332,7 +332,7 @@ function renderPromoTable() {
     <table class="data-table">
       <thead><tr><th>Judul</th><th>Teks</th><th>Tanggal</th><th></th></tr></thead>
       <tbody>${D.promotions.map((p, i) => `
-        <tr><td>${p.title}</td><td>${p.text || ""}</td><td>${p.date || ""}</td>
+        <tr><td>${esc(t(p.title))}</td><td>${esc(t(p.text) || "")}</td><td>${esc(p.date || "")}</td>
         <td><div class="row-acts">
           <button class="btn btn-ghost btn-sm" onclick="editPromo(${i})">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="delPromo(${i})">Hapus</button>
@@ -361,7 +361,7 @@ function renderJournalTable() {
     <table class="data-table">
       <thead><tr><th>Judul</th><th>Tanggal</th><th></th></tr></thead>
       <tbody>${D.journal.map((j, i) => `
-        <tr><td>${j.title}</td><td>${j.date || ""}</td>
+        <tr><td>${esc(t(j.title))}</td><td>${esc(j.date || "")}</td>
         <td><div class="row-acts">
           <button class="btn btn-ghost btn-sm" onclick="editJournal(${i})">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="delJournal(${i})">Hapus</button>
@@ -386,7 +386,7 @@ function renderStoresTable() {
     <table class="data-table">
       <thead><tr><th>Nama</th><th>Kota</th><th>Alamat</th><th></th></tr></thead>
       <tbody>${D.stores.map((s, i) => `
-        <tr><td>${s.name}</td><td><span class="tag">${s.city}</span></td><td class="muted">${t(s.address)}</td>
+        <tr><td>${esc(t(s.name))}</td><td><span class="tag">${esc(s.city)}</span></td><td class="muted">${esc(t(s.address))}</td>
         <td><div class="row-acts">
           <button class="btn btn-ghost btn-sm" onclick="editStore(${i})">Edit</button>
           <button class="btn btn-danger btn-sm" onclick="delStore(${i})">Hapus</button>
@@ -452,7 +452,7 @@ function renderSettings() {
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Ganti Password Admin</h3>
-      ${inp("Password Baru", "set_pass", "", "Ketik password baru lalu klik Simpan (minimal 4 karakter)")}
+      ${inp("Password Baru", "set_pass", "", "Ketik password baru lalu klik Simpan (minimal 12 karakter, kombinasi huruf & angka)")}
       <button class="btn btn-outline btn-sm" onclick="savePass()">Simpan Password</button>
     </div>
     <div class="card">
@@ -468,7 +468,7 @@ function renderSettings() {
 function saveBrand() { D.brand.name = val("set_name"); D.brand.sub = val("set_sub"); D.brand.logo = val("set_logo"); D.brand.whatsapp = val("set_wa"); persist(); }
 function savePass() {
   const p = val("set_pass");
-  if (!p || p.length < 4) { alert("Password baru minimal 4 karakter."); return; }
+  if (!p || p.length < 12) { alert("Password baru minimal 12 karakter."); return; }
   SMT_API.setPassword(p)
     .then(() => { toast("✔ Password admin diperbarui"); const el = document.getElementById("set_pass"); if (el) el.value = ""; })
     .catch(e => alert("Gagal mengganti password: " + (e.message || e)));
@@ -491,8 +491,15 @@ function importJSON(e) {
   const r = new FileReader();
   r.onload = () => {
     try {
+      const parsed = JSON.parse(r.result);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)
+          || !Array.isArray(parsed.products) || !Array.isArray(parsed.stores)
+          || typeof parsed.brand !== "object") {
+        alert("File backup tidak sesuai format (harus berisi brand, products, stores).");
+        return;
+      }
       const base = (typeof SMT_DEFAULT !== "undefined") ? structuredClone(SMT_DEFAULT) : {};
-      D = Object.assign(base, JSON.parse(r.result));
+      D = Object.assign(base, parsed);
       if (D.settings) delete D.settings.adminPassword;
       saveData(D);
       toast("✔ Data berhasil dimuat & disimpan ke server");
@@ -511,8 +518,8 @@ function val(id) { const el = document.getElementById(id); return el ? el.value 
    terisi otomatis dari data lama (t() menangani teks biasa & {id,en}). */
 function val2(base) { return { id: val(base + "_id"), en: val(base + "_en") }; }
 function inp2(label, base, value, hint) {
-  const vi = String(t(value, "id") ?? "").replace(/"/g, "&quot;");
-  const ve = String(t(value, "en") ?? "").replace(/"/g, "&quot;");
+  const vi = esc(t(value, "id"));
+  const ve = esc(t(value, "en"));
   return `<div class="field">
     <label>${label}</label>
     <div class="grid-2" style="gap:10px">
@@ -526,16 +533,16 @@ function txt2(label, base, value) {
   return `<div class="field">
     <label>${label}</label>
     <div class="grid-2" style="gap:10px">
-      <div><textarea id="${base}_id">${String(t(value, "id") ?? "")}</textarea><small class="muted">🇮🇩 Indonesia</small></div>
-      <div><textarea id="${base}_en">${String(t(value, "en") ?? "")}</textarea><small class="muted">🇬🇧 English</small></div>
+      <div><textarea id="${base}_id">${esc(t(value, "id"))}</textarea><small class="muted">🇮🇩 Indonesia</small></div>
+      <div><textarea id="${base}_en">${esc(t(value, "en"))}</textarea><small class="muted">🇬🇧 English</small></div>
     </div>
   </div>`;
 }
 function inp(label, id, value, hint) {
-  return `<div class="field"><label>${label}</label><input id="${id}" value="${String(value ?? "").replace(/"/g, "&quot;")}">${hint ? `<small class="muted">${hint}</small>` : ""}</div>`;
+  return `<div class="field"><label>${label}</label><input id="${id}" value="${esc(value)}">${hint ? `<small class="muted">${hint}</small>` : ""}</div>`;
 }
 function txt(label, id, value) {
-  return `<div class="field"><label>${label}</label><textarea id="${id}">${String(value ?? "")}</textarea></div>`;
+  return `<div class="field"><label>${label}</label><textarea id="${id}">${esc(value)}</textarea></div>`;
 }
 function sel(label, id, options) {
   return `<div class="field"><label>${label}</label><select id="${id}">${options}</select></div>`;
@@ -543,15 +550,16 @@ function sel(label, id, options) {
 /* Kolom gambar dengan tombol Upload + pratinjau */
 function inpImage(label, id, value, hint) {
   const v = String(value ?? "");
+  const prevUrl = safeUrl(v);
   return `<div class="field">
     <label>${label}</label>
     <div class="img-input">
-      <input id="${id}" value="${v.replace(/"/g, "&quot;")}" placeholder="URL gambar atau klik Upload →">
+      <input id="${id}" value="${esc(v)}" placeholder="URL gambar atau klik Upload →">
       <label class="btn btn-ghost btn-sm" style="cursor:pointer;white-space:nowrap">⬆ Upload
         <input type="file" accept="image/*" hidden onchange="uploadTo('${id}', event)">
       </label>
     </div>
-    <div class="img-prev" id="${id}_prev">${v ? `<img src="${v}">` : ""}</div>
+    <div class="img-prev" id="${id}_prev">${prevUrl ? `<img src="${esc(prevUrl)}">` : ""}</div>
     ${hint ? `<small class="muted">${hint}</small>` : ""}
   </div>`;
 }
@@ -563,7 +571,7 @@ function uploadTo(id, e) {
     try {
       const r = await SMT_API.uploadImage(dataUrl);
       const input = document.getElementById(id); if (input) input.value = r.url;
-      const prev = document.getElementById(id + "_prev"); if (prev) prev.innerHTML = `<img src="${r.url}">`;
+      const prev = document.getElementById(id + "_prev"); if (prev) prev.innerHTML = `<img src="${esc(safeUrl(r.url))}">`;
       toast("✔ Gambar terunggah");
     } catch (err) {
       alert("Upload gagal: " + (err.message || err));

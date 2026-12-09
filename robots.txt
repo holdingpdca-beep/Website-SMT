@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /uploads/
+
+# Ganti dengan domain asli setelah go-live:
+# Sitemap: https://www.domainanda.com/sitemap.xml
