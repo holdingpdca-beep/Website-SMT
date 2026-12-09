@@ -172,8 +172,8 @@ function renderContactWidget(data) {
 }
 
 function mountLayout(data) {
-  // Data biasanya dikirim oleh smtBoot (dari server). Fallback ke data lokal bila dipanggil tanpa argumen.
-  if (!data) data = (typeof loadData === "function") ? loadData() : (typeof SMT_DEFAULT !== "undefined" ? structuredClone(SMT_DEFAULT) : {});
+  // Data biasanya dikirim oleh smtBoot (dari server). Fallback ke data contoh bila dipanggil tanpa argumen.
+  if (!data) data = (typeof SMT_DEFAULT !== "undefined") ? structuredClone(SMT_DEFAULT) : {};
   renderHeader(data);
   renderFooter(data);
   renderContactWidget(data);

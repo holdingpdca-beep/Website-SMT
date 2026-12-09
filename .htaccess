@@ -19,12 +19,23 @@ LimitRequestBody 12582912
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # HSTS: hanya efektif di HTTPS. Aman dibiarkan; aktif saat sudah pakai SSL (H-5).
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
-  # Content-Security-Policy. Catatan: 'unsafe-inline' pada script masih dipakai
-  # karena ada <script>smtBoot(...)</script> & onclick inline. Untuk hardening
-  # lanjutan, pindahkan itu ke file .js lalu hapus 'unsafe-inline' dari script-src.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  # HSTS: hanya efektif di HTTPS. L-3: tanpa includeSubDomains (aktifkan lagi
+  # bila SEMUA subdomain perusahaan sudah HTTPS).
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # CSP halaman publik: script-src 'self' (TANPA 'unsafe-inline') karena boot
+  # kini lewat atribut data-boot & tidak ada onclick inline (M-2).
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+</IfModule>
+
+# --- CSP khusus admin.html (M-2) ---
+# Panel admin masih memakai onclick inline yang dihasilkan admin.js, jadi
+# halaman ini (dan HANYA halaman ini) mengizinkan 'unsafe-inline' untuk script.
+# Semua data admin sudah di-escape (esc/safeUrl), dan admin.html noindex.
+<IfModule mod_headers.c>
+  <Files "admin.html">
+    Header always unset Content-Security-Policy
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  </Files>
 </IfModule>
 
 # --- Blokir akses ke folder .git (H-4) ---
@@ -34,6 +45,11 @@ RedirectMatch 404 /\.git
 <FilesMatch "\.(md|txt|log|sql)$">
   Require all denied
 </FilesMatch>
+
+# --- Kecuali robots.txt yang memang harus bisa diakses mesin pencari (M-1) ---
+<Files "robots.txt">
+  Require all granted
+</Files>
 
 # --- Lindungi file konfigurasi & data mentah di folder api/ (M-8) ---
 <FilesMatch "^(config|db)\.php$">

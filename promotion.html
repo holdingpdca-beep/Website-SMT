@@ -9,12 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261204a">
 </head>
-<body>
+<body data-boot="">
   <div id="site-header"></div>
   <main>
     <!-- Halaman Promotion & Journal DI-HOLD sementara.
          Untuk mengaktifkan kembali: kembalikan <main> ke <div id="promo-root"></div>
-         dan ganti baris boot menjadi: smtBoot(renderPromotion); -->
+         dan ganti atribut body menjadi: data-boot="renderPromotion" -->
     <section class="section" style="background:var(--cream-2);padding-block:90px">
       <div class="container center">
         <div class="eyebrow">Promotion &amp; Journal</div>
@@ -33,6 +33,5 @@
   <script src="js/common.js?v=20261204a"></script>
   <script src="js/main.js?v=20261204a"></script>
   <script src="js/api.js?v=20261204a"></script>
-  <script>smtBoot();</script>
 </body>
 </html>

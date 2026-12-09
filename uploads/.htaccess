@@ -25,4 +25,6 @@ RemoveType .php .phtml .php3 .php4 .php5 .php7 .phar
   Require all denied
 </FilesMatch>
 
-Header set X-Content-Type-Options "nosniff"
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+</IfModule>

@@ -9,14 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20261204a">
 </head>
-<body>
+<body data-boot="">
   <div id="site-header"></div>
 
   <main>
     <!-- Halaman Collection DI-HOLD sementara.
          Untuk mengaktifkan kembali: kembalikan isi <main> ke versi lama
-         (bagian filters #col-filters + grid #col-grid) dan ganti baris boot
-         di bawah menjadi: smtBoot(renderCollection); -->
+         (bagian filters #col-filters + grid #col-grid) dan ganti atribut
+         body menjadi: data-boot="renderCollection" -->
     <section class="section" style="background:var(--cream-2);padding-block:90px">
       <div class="container center">
         <div class="eyebrow" data-i18n="nav_collection">Our Collection</div>
@@ -36,6 +36,5 @@
   <script src="js/common.js?v=20261204a"></script>
   <script src="js/main.js?v=20261204a"></script>
   <script src="js/api.js?v=20261204a"></script>
-  <script>smtBoot();</script>
 </body>
 </html>

@@ -1,22 +1,29 @@
 # ============================================================
-# SMT JEWELRY — File yang TIDAK boleh ikut ke repo / produksi (H-4)
+# SMT JEWELRY — File yang TIDAK boleh ikut ke repo / produksi (H-1/H-4)
 # ============================================================
 
-# Dokumen internal & audit (berisi celah / info sensitif)
-AUDIT-SECURITY.md
+# Dokumen internal & audit (berisi peta celah / info sensitif)
+AUDIT-*.md
 GO-LIVE-CHECKLIST.md
 bukaan.txt
 
-# Password admin awal yang dibuat otomatis saat setup (C-1)
+# Password admin awal (H-2: ditulis DI LUAR webroot, bukan di sini lagi)
+smt-initial-password.txt
 api/INITIAL-ADMIN-PASSWORD.txt
 
 # Gambar/aset kerja yang tidak dipakai website
 ChatGPT Image*.png
-Cara Buka*.png
+Cara Buka/
+Logo SMT-*.png
+foto/
 
-# File gambar yang diupload admin (sebaiknya di-backup terpisah, bukan di git)
+# File gambar yang diupload admin (di-backup terpisah, bukan di git)
 uploads/*
 !uploads/.htaccess
+
+# Konfigurasi lokal / rahasia
+.env
+*.local
 
 # File sistem
 Thumbs.db

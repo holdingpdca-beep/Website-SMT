@@ -452,8 +452,15 @@ function renderSettings() {
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Ganti Password Admin</h3>
-      ${inp("Password Baru", "set_pass", "", "Ketik password baru lalu klik Simpan (minimal 12 karakter, kombinasi huruf & angka)")}
+      <div class="field"><label>Password Lama</label><input type="password" id="set_pass_old" placeholder="Password saat ini"></div>
+      <div class="field"><label>Password Baru</label><input type="password" id="set_pass" placeholder="Minimal 12 karakter"><small class="muted">Minimal 12 karakter, kombinasi huruf & angka.</small></div>
       <button class="btn btn-outline btn-sm" onclick="savePass()">Simpan Password</button>
+    </div>
+    <div class="card">
+      <h3 style="font-family:var(--font-sans)">Riwayat Versi Konten</h3>
+      <p class="muted" style="font-size:13px">Setiap simpan tercatat otomatis. Pulihkan ke versi sebelumnya bila ada kesalahan.</p>
+      <div id="historyList" class="muted" style="font-size:13px">Memuat…</div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="loadHistory()">↻ Muat Ulang Riwayat</button>
     </div>
     <div class="card">
       <h3 style="font-family:var(--font-sans)">Data</h3>
@@ -464,17 +471,49 @@ function renderSettings() {
         <button class="btn btn-danger" onclick="doReset()">↺ Reset ke Awal</button>
       </div>
     </div>`;
+  loadHistory();
 }
 function saveBrand() { D.brand.name = val("set_name"); D.brand.sub = val("set_sub"); D.brand.logo = val("set_logo"); D.brand.whatsapp = val("set_wa"); persist(); }
 function savePass() {
+  const oldp = val("set_pass_old");
   const p = val("set_pass");
+  if (!oldp) { alert("Masukkan password lama terlebih dahulu."); return; }
   if (!p || p.length < 12) { alert("Password baru minimal 12 karakter."); return; }
-  SMT_API.setPassword(p)
-    .then(() => { toast("✔ Password admin diperbarui"); const el = document.getElementById("set_pass"); if (el) el.value = ""; })
+  SMT_API.setPassword(oldp, p)
+    .then(() => {
+      toast("✔ Password admin diperbarui");
+      const a = document.getElementById("set_pass_old"); if (a) a.value = "";
+      const b = document.getElementById("set_pass"); if (b) b.value = "";
+    })
     .catch(e => alert("Gagal mengganti password: " + (e.message || e)));
 }
+
+/* ---------- Riwayat versi (M-5) ---------- */
+async function loadHistory() {
+  const el = document.getElementById("historyList");
+  if (!el) return;
+  el.textContent = "Memuat…";
+  try {
+    const vers = await SMT_API.listHistory();
+    if (!vers.length) { el.textContent = "Belum ada riwayat."; return; }
+    el.innerHTML = vers.map(v => `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eee">
+        <span>#${esc(String(v.id))} · ${esc(v.updated_at || "")} <span class="tag">${esc(v.note || "")}</span></span>
+        <button class="btn btn-ghost btn-sm" onclick="restoreVer(${Number(v.id)})">Pulihkan</button>
+      </div>`).join("");
+  } catch (e) {
+    el.textContent = "Gagal memuat riwayat: " + (e.message || e);
+  }
+}
+function restoreVer(id) {
+  if (!confirm("Pulihkan konten ke versi #" + id + "?\nKonten saat ini akan diganti (versi sekarang tetap tersimpan sebagai riwayat baru).")) return;
+  SMT_API.restoreVersion(id)
+    .then(async () => { await loadFromServer(); toast("✔ Konten dipulihkan"); switchPanel("dashboard"); })
+    .catch(e => alert("Gagal memulihkan: " + (e.message || e)));
+}
 function doReset() {
-  if (!confirm("Reset semua data ke tampilan awal? Perubahan Anda akan hilang.")) return;
+  const ans = prompt('PERINGATAN: ini mengganti SELURUH konten dengan data contoh awal.\nKetik RESET (huruf besar) untuk melanjutkan:');
+  if (ans !== "RESET") { if (ans !== null) toast("Reset dibatalkan"); return; }
   SMT_API.reset()
     .then(async () => { await loadFromServer(); toast("Data direset ke awal"); switchPanel("dashboard"); })
     .catch(e => alert("Gagal reset: " + (e.message || e)));

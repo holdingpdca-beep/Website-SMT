@@ -11,8 +11,17 @@ dengan klik dua kali `index.html`. Ikuti langkah di **`SETUP-XAMPP.md`**:
 3. Buka `http://localhost/smt/` (publik) atau `http://localhost/smt/admin.html` (admin).
 
 ## Login Admin
-- Password default: **`admin123`**
-- Ganti password lewat menu **Pengaturan** di dalam panel admin.
+- **Tidak ada lagi password default.** Password admin awal dibuat otomatis saat
+  setup (`php api/setup.php`) dan ditampilkan sekali di terminal, atau diambil dari
+  environment variable `SMT_ADMIN_PASSWORD`.
+- Ganti password lewat menu **Pengaturan** di dalam panel admin (minimal 12 karakter;
+  perlu memasukkan password lama).
+- Lupa password? Hapus baris `admin_pass_hash` di tabel `site_settings`, lalu jalankan
+  `php api/setup.php` lagi.
+
+> Catatan: `SETUP-XAMPP.md` adalah panduan **lingkungan lokal (XAMPP)** untuk
+> pengembangan. Untuk produksi, ikuti `GO-LIVE-CHECKLIST.md` (server sendiri,
+> user MySQL khusus `SMT_DB_*`, HTTPS).
 
 ## Yang Bisa Diubah Admin
 | Menu | Fungsi |

@@ -43,14 +43,24 @@ Buka browser, lalu akses:
 | Website publik | `http://localhost/smt/` |
 | Panel admin    | `http://localhost/smt/admin.html` |
 
-Saat pertama kali dibuka, database **`smt_jewelry`** beserta tabelnya akan
-**dibuat otomatis** dan diisi data awal. Tidak perlu import SQL manual.
+Jalankan setup **sekali** dari terminal untuk membuat tabel & data awal:
+```bash
+php api/setup.php
+```
+(Database/tabel tidak lagi dibuat otomatis di setiap request.) Perintah ini akan
+menampilkan **password admin awal** — catat, lalu ganti lewat panel admin.
+
+> ⚠️ `SETUP-XAMPP.md` ini untuk **lingkungan lokal (pengembangan)**. Untuk produksi,
+> ikuti `GO-LIVE-CHECKLIST.md`: server sendiri (bukan XAMPP), user MySQL khusus via
+> `SMT_DB_*`, TLS DB (`SMT_DB_SSL_CA`), dan HTTPS.
 
 ---
 
 ## 4. Login Admin
-- Password default: **`admin123`**
-- Ganti lewat menu **Pengaturan → Ganti Password Admin**.
+- **Tidak ada password default.** Password awal muncul saat `php api/setup.php`
+  dijalankan, atau diambil dari env `SMT_ADMIN_PASSWORD`.
+- Ganti lewat menu **Pengaturan → Ganti Password Admin** (minimal 12 karakter,
+  perlu password lama).
 
 > Password admin disimpan ter-enkripsi (hash) di database dan **tidak pernah**
 > ikut terkirim ke halaman publik.

@@ -165,7 +165,7 @@ function renderProduct(data) {
           <div class="qty"><button data-q="-1">−</button><span id="qv">1</span><button data-q="1">+</button></div>
         </div>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <button class="btn" style="flex:1" onclick="alert('Ditambahkan ke keranjang (demo)')">ADD TO CART</button>
+          <button class="btn" id="addCartBtn" style="flex:1">ADD TO CART</button>
           <a class="btn btn-wa" style="flex:1;justify-content:center" target="_blank" rel="noopener noreferrer"
              href="https://wa.me/${esc(wa)}?text=${waText}">CHAT VIA WHATSAPP</a>
         </div>
@@ -190,6 +190,8 @@ function renderProduct(data) {
   el.querySelectorAll(".qty button").forEach(b => b.onclick = () => {
     q = Math.max(1, q + Number(b.dataset.q)); document.getElementById("qv").textContent = q;
   });
+  const addBtn = document.getElementById("addCartBtn");
+  if (addBtn) addBtn.addEventListener("click", () => alert("Ditambahkan ke keranjang (demo)"));
 }
 
 /* ---------------- About ---------------- */

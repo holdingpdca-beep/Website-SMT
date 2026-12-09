@@ -11,11 +11,32 @@
 define('DB_HOST', getenv('SMT_DB_HOST') ?: '127.0.0.1');
 define('DB_PORT', getenv('SMT_DB_PORT') ?: '3306');
 define('DB_NAME', getenv('SMT_DB_NAME') ?: 'smt_jewelry');
-define('DB_USER', getenv('SMT_DB_USER') ?: 'root');
-define('DB_PASS', getenv('SMT_DB_PASS') ?: '');
 
-/* Berapa lama sesi admin diam sebelum otomatis logout (detik) */
-define('SMT_IDLE', 1800); // 30 menit
+/* Kredensial DB (L-5): WAJIB dari environment variable di produksi.
+   Fallback root/kosong HANYA untuk DB lokal (XAMPP dev). Untuk host DB
+   non-lokal tanpa env, koneksi sengaja dibiarkan gagal + log jelas,
+   agar tidak diam-diam mencoba 'root' tanpa password. */
+$smtDbUser = getenv('SMT_DB_USER');
+$smtDbPass = getenv('SMT_DB_PASS');
+if ($smtDbUser === false || $smtDbUser === '') {
+  if (in_array(DB_HOST, ['127.0.0.1', 'localhost', '::1'], true)) {
+    $smtDbUser = 'root';
+    $smtDbPass = ($smtDbPass === false) ? '' : $smtDbPass;
+  } else {
+    error_log('SMT: SMT_DB_USER / SMT_DB_PASS belum di-set untuk host DB non-lokal (' . DB_HOST . ').');
+    $smtDbUser = '';
+    $smtDbPass = '';
+  }
+}
+define('DB_USER', $smtDbUser);
+define('DB_PASS', ($smtDbPass === false) ? '' : $smtDbPass);
+
+/* Sertifikat CA untuk TLS ke DB (H-3). Kosong = tanpa TLS (lokal). */
+define('DB_SSL_CA', getenv('SMT_DB_SSL_CA') ?: '');
+
+/* Timeout sesi admin (detik) */
+define('SMT_IDLE', 1800);  // 30 menit idle (M-2)
+define('SMT_ABS', 28800);  // 8 jam absolut (L-7)
 
 /* ---------- Pengaturan error (M-1, M-9) ----------
    Jangan tampilkan detail error ke pengunjung; tulis ke log server. */
@@ -106,11 +127,14 @@ function require_csrf() {
 /* ---------- Sesi admin (M-2 timeout + auth) ---------- */
 function session_active() {
   if (empty($_SESSION['smt_admin'])) return false;
-  if (isset($_SESSION['last']) && (time() - $_SESSION['last']) > SMT_IDLE) {
+  $now = time();
+  // Idle timeout (M-2) + timeout absolut (L-7)
+  if ((isset($_SESSION['last']) && ($now - $_SESSION['last']) > SMT_IDLE)
+      || (isset($_SESSION['login_at']) && ($now - $_SESSION['login_at']) > SMT_ABS)) {
     $_SESSION = [];
     return false;
   }
-  $_SESSION['last'] = time();
+  $_SESSION['last'] = $now;
   return true;
 }
 

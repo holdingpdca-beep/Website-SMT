@@ -1,10 +1,11 @@
 /* ============================================================
-   SMT JEWELRY — Data & Storage
-   Semua konten website disimpan di localStorage browser.
-   Admin dapat mengubahnya lewat halaman admin.html
+   SMT JEWELRY — Data & Helper
+   Konten website diambil & disimpan ke SERVER (MySQL) lewat js/api.js,
+   bukan localStorage. SMT_DEFAULT di bawah hanya dipakai sebagai
+   data contoh/fallback dan struktur acuan.
    ============================================================ */
 
-const SMT_KEY = "smt_jewelry_data_v1";
+/* Penanda kosmetik status login di tab ini (otorisasi sebenarnya di server). */
 const SMT_AUTH = "smt_admin_logged_in";
 
 /* ============================================================
@@ -43,8 +44,10 @@ function esc(s) {
   }[c]));
 }
 function safeUrl(u) {
+  // L-9: hanya izinkan HTTPS untuk sumber eksternal (hindari mixed-content),
+  // selain path internal relatif & data:image.
   u = String(u == null ? "" : u).trim();
-  return /^(https?:\/\/|uploads\/|assets\/|foto\/|logo-volary\.png|data:image\/)/i.test(u) ? u : "";
+  return /^(https:\/\/|uploads\/|assets\/|foto\/|logo-volary\.png|data:image\/)/i.test(u) ? u : "";
 }
 function cssUrl(u) {
   // netralkan karakter yang bisa keluar dari url('...') di dalam atribut style
@@ -61,7 +64,7 @@ function ph(label, tone) {
     <rect width='100%' height='100%' fill='${tone}'/>
     <circle cx='300' cy='250' r='90' fill='none' stroke='#c2a24d' stroke-width='6'/>
     <circle cx='300' cy='250' r='30' fill='#dcc384'/>
-    <text x='50%' y='82%' font-family='Georgia' font-size='34' fill='#9c7c2c' text-anchor='middle'>${label}</text>
+    <text x='50%' y='82%' font-family='Georgia' font-size='34' fill='#9c7c2c' text-anchor='middle'>${esc(label)}</text>
   </svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
@@ -139,23 +142,6 @@ const SMT_DEFAULT = {
   },
   settings: { adminPassword: "" } /* password admin TIDAK disimpan di sini — diverifikasi di server */
 };
-
-/* ---------- Storage helpers ---------- */
-function loadData() {
-  try {
-    const raw = localStorage.getItem(SMT_KEY);
-    if (!raw) return structuredClone(SMT_DEFAULT);
-    const data = JSON.parse(raw);
-    return Object.assign(structuredClone(SMT_DEFAULT), data); // merge agar field baru tetap ada
-  } catch (e) {
-    return structuredClone(SMT_DEFAULT);
-  }
-}
-function saveData(data) {
-  try { localStorage.setItem(SMT_KEY, JSON.stringify(data)); return true; }
-  catch (e) { return false; } // biasanya karena penyimpanan penuh (gambar terlalu besar/banyak)
-}
-function resetData() { localStorage.removeItem(SMT_KEY); }
 
 /* Ambil daftar gambar hero (mendukung data lama yang masih pakai satu 'image') */
 function heroImages(h) {

@@ -14,5 +14,6 @@ if (!is_array($data)) $data = [];
 /* Lewat save_content agar perubahan ini juga tercatat di riwayat (M-6),
    sehingga reset yang tidak sengaja masih bisa dipulihkan. */
 save_content($pdo, $data, 'reset');
+admin_log($pdo, 'reset');
 
 json_out(['ok' => true]);

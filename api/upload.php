@@ -6,7 +6,7 @@
    ke folder /uploads, dan mengembalikan URL-nya.
    ============================================================ */
 
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
 require_post();
 require_auth();
 require_csrf();
@@ -65,4 +65,5 @@ if (file_put_contents($dir . '/' . $name, $data) === false) {
   json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
 }
 
+admin_log(db(), 'upload');
 json_out(['ok' => true, 'url' => 'uploads/' . $name]);

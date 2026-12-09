@@ -40,6 +40,7 @@ if ($method === 'POST') {
 
   try {
     save_content($pdo, $data, 'save');
+    admin_log($pdo, 'save');
   } catch (Exception $e) {
     error_log('SMT save_content: ' . $e->getMessage());
     json_out(['ok' => false, 'error' => 'Database sedang sibuk/terkunci, perubahan belum tersimpan. Coba lagi sebentar.'], 503);
