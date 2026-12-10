@@ -3,7 +3,6 @@
 # ============================================================
 
 # Dokumen internal & audit (berisi peta celah / info sensitif)
-AUDIT-*.md
 GO-LIVE-CHECKLIST.md
 bukaan.txt
 
