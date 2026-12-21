@@ -1,47 +1,44 @@
 <?php
-/* SMT JEWELRY — Login admin (verifikasi password di server) */
+/* SMT JEWELRY — Login admin (verifikasi password di server)
+   Proteksi brute-force berbasis IP: lihat api/bruteforce.php. */
 require_once __DIR__ . '/db.php';
 require_post();
 require_json_ct();
-$pdo = db();
+$pdo = db(); // db() juga menolak 403 bila IP sudah terblokir
 
-$ip  = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+$ip  = client_ip();
 $now = time();
 
-/* Cek rate-limit DULU, fail-CLOSED bila query error (M-4) */
-try {
-  $pdo->prepare("DELETE FROM login_attempts WHERE ts < ?")->execute([$now - 3600]);
-
-  // per-IP: maks 5 gagal / 15 menit
-  $q = $pdo->prepare("SELECT COUNT(*) AS c FROM login_attempts WHERE ip = ? AND ok = 0 AND ts > ?");
-  $q->execute([$ip, $now - 900]);
-  if ((int)$q->fetch()['c'] >= 5) {
-    json_out(['ok' => false, 'error' => 'Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.'], 429);
-  }
-
-  // global: maks 50 gagal / jam (meredam serangan terdistribusi)
-  $g = $pdo->query("SELECT COUNT(*) AS c FROM login_attempts WHERE ok = 0 AND ts > " . ($now - 3600))->fetch();
-  if ((int)$g['c'] >= 50) {
-    json_out(['ok' => false, 'error' => 'Sistem login sedang dibatasi sementara. Coba lagi nanti.'], 429);
-  }
-} catch (Exception $e) {
-  error_log('SMT rate-limit check gagal: ' . $e->getMessage());
-  json_out(['ok' => false, 'error' => 'Sistem sedang sibuk. Coba lagi sebentar.'], 503); // fail-closed
-}
-
-$b = body_json();
+$b    = body_json();
 $pass = isset($b['password']) ? (string)$b['password'] : '';
 
-/* Catat percobaan sebagai GAGAL dulu, SEBELUM verify (hindari race — M-4) */
-try { $pdo->prepare("INSERT INTO login_attempts (ip, ok, ts) VALUES (?, 0, ?)")->execute([$ip, $now]); } catch (Exception $e) {}
+/* Identifier login. Proyek ini login admin tunggal (tanpa NIK/email), jadi
+   default 'admin'. Bila kelak ada login NIK/email, kirim 'identifier' di body
+   dan penghitungan per-identifier otomatis berlaku. */
+$identifier = (isset($b['identifier']) && is_string($b['identifier']) && trim($b['identifier']) !== '')
+  ? substr(trim($b['identifier']), 0, 190)
+  : 'admin';
+
+/* Hitung kegagalan DULU (atomik, sebelum verify) agar aman dari race, lalu
+   evaluasi blokir. Fail-CLOSED bila query error (jangan biarkan serangan lolos). */
+try {
+  bf_increment($pdo, $ip, $identifier, $now);
+  if (bf_evaluate_and_block($pdo, $ip, $now)) {
+    bf_log($pdo, $ip, $identifier, 0, $now);
+    json_out(['ok' => false, 'error' => 'Akses diblokir karena terlalu banyak percobaan gagal. Hubungi administrator.'], 403);
+  }
+} catch (Exception $e) {
+  error_log('SMT brute-force check gagal: ' . $e->getMessage());
+  json_out(['ok' => false, 'error' => 'Sistem sedang sibuk. Coba lagi sebentar.'], 503); // fail-closed
+}
 
 $row  = $pdo->query("SELECT v FROM site_settings WHERE k = 'admin_pass_hash'")->fetch();
 $hash = $row ? $row['v'] : '';
 
 if ($hash && password_verify($pass, $hash)) {
   try {
-    $pdo->prepare("DELETE FROM login_attempts WHERE ip = ? AND ok = 0")->execute([$ip]);
-    $pdo->prepare("INSERT INTO login_attempts (ip, ok, ts) VALUES (?, 1, ?)")->execute([$ip, $now]);
+    bf_reset_ip($pdo, $ip);               // sukses → reset penghitung IP ini
+    bf_log($pdo, $ip, $identifier, 1, $now);
   } catch (Exception $e) {}
   admin_log($pdo, 'login');
   session_regenerate_id(true);
@@ -51,6 +48,8 @@ if ($hash && password_verify($pass, $hash)) {
   json_out(['ok' => true, 'csrf' => csrf_token()]);
 }
 
-/* Gagal: percobaan sudah tercatat di atas; beri jeda, balas 401 */
+/* Gagal: catat audit, beri jeda, balas pesan GENERIK (tidak membedakan
+   user tidak ada vs password salah). */
+try { bf_log($pdo, $ip, $identifier, 0, $now); } catch (Exception $e) {}
 sleep(1);
-json_out(['ok' => false, 'error' => 'Password salah.'], 401);
+json_out(['ok' => false, 'error' => 'Kredensial tidak valid.'], 401);

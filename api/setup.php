@@ -58,14 +58,59 @@ $pdo->exec("CREATE TABLE IF NOT EXISTS site_content_history (
   id INT AUTO_INCREMENT PRIMARY KEY, data LONGTEXT, note VARCHAR(100), updated_at DATETIME
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+/* login_attempts: catatan audit tiap percobaan login (ip, identifier, ok, ts) */
 $pdo->exec("CREATE TABLE IF NOT EXISTS login_attempts (
-  id INT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45), ok TINYINT DEFAULT 0, ts INT, INDEX (ip, ts)
+  id INT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45), identifier VARCHAR(190) NULL,
+  ok TINYINT DEFAULT 0, ts INT, INDEX (ip, ts), INDEX (identifier)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+/* Migrasi: tambah kolom 'identifier' bila instalasi lama belum punya (portabel MySQL/MariaDB). */
+$hasId = (int)$pdo->query(
+  "SELECT COUNT(*) AS c FROM information_schema.columns
+   WHERE table_schema = DATABASE() AND table_name = 'login_attempts' AND column_name = 'identifier'"
+)->fetch()['c'];
+if (!$hasId) {
+  $pdo->exec("ALTER TABLE login_attempts ADD COLUMN identifier VARCHAR(190) NULL AFTER ip, ADD INDEX idx_la_identifier (identifier)");
+  out("login_attempts: kolom 'identifier' ditambahkan (migrasi).");
+}
+
+/* rate_limits: penghitung kegagalan per (ip, identifier) dalam jendela waktu.
+   UNIQUE(ip, identifier) wajib untuk increment atomik (ON DUPLICATE KEY UPDATE). */
+$pdo->exec("CREATE TABLE IF NOT EXISTS rate_limits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(45) NOT NULL,
+  identifier VARCHAR(190) NOT NULL,
+  fail_count INT NOT NULL DEFAULT 0,
+  window_start INT NOT NULL,
+  updated_at INT NOT NULL,
+  UNIQUE KEY uq_ip_identifier (ip, identifier),
+  INDEX idx_rl_ip_win (ip, window_start)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+/* blocked_ips: daftar IP terblokir (ip, alasan, waktu). */
+$pdo->exec("CREATE TABLE IF NOT EXISTS blocked_ips (
+  ip VARCHAR(45) PRIMARY KEY,
+  reason VARCHAR(255),
+  created_at INT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
 $pdo->exec("CREATE TABLE IF NOT EXISTS admin_log (
   id INT AUTO_INCREMENT PRIMARY KEY, ip VARCHAR(45), action VARCHAR(40), ts DATETIME, INDEX (ts)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 out("Tabel siap.");
+
+/* Trigger: menghapus baris dari blocked_ips (unblock) otomatis mereset
+   penghitung rate_limits IP tersebut, sehingga IP langsung bisa akses lagi
+   TANPA risiko langsung terblokir kembali oleh hitungan lama. */
+try {
+  $pdo->exec("DROP TRIGGER IF EXISTS trg_blocked_ips_unblock");
+  $pdo->exec("CREATE TRIGGER trg_blocked_ips_unblock AFTER DELETE ON blocked_ips
+              FOR EACH ROW DELETE FROM rate_limits WHERE ip = OLD.ip");
+  out("Trigger unblock (reset rate_limits) siap.");
+} catch (Exception $e) {
+  out("CATATAN: trigger unblock tidak dibuat (" . $e->getMessage() . ").");
+  out("         Unblock tetap bisa via fungsi bf_unblock(\$pdo, \$ip) di aplikasi.");
+}
 
 /* 3) Seed konten awal bila kosong */
 $c = $pdo->query("SELECT COUNT(*) AS c FROM site_content WHERE id = 1")->fetch()['c'];

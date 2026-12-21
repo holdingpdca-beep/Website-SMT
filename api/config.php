@@ -38,6 +38,19 @@ define('DB_SSL_CA', getenv('SMT_DB_SSL_CA') ?: '');
 define('SMT_IDLE', 1800);  // 30 menit idle (M-2)
 define('SMT_ABS', 28800);  // 8 jam absolut (L-7)
 
+/* ---------- Proteksi brute-force login (SEMUA ambang dapat dikonfigurasi) ----------
+   Dapat ditimpa lewat environment variable. Lihat api/bruteforce.php. */
+define('SMT_BF_WINDOW',               (int)(getenv('SMT_BF_WINDOW')               ?: 86400));  // jendela waktu (detik), default 1 hari
+define('SMT_BF_DISTINCT_IDENTIFIERS', (int)(getenv('SMT_BF_DISTINCT_IDENTIFIERS') ?: 3));      // min NIK/email berbeda per IP (aturan spec)
+define('SMT_BF_FAILS_PER_IDENTIFIER', (int)(getenv('SMT_BF_FAILS_PER_IDENTIFIER') ?: 3));      // min kegagalan per identifier (aturan spec)
+define('SMT_BF_IP_FAIL_THRESHOLD',    (int)(getenv('SMT_BF_IP_FAIL_THRESHOLD')    ?: 9));      // adaptasi login tunggal: total kegagalan per IP (default 3x3)
+define('SMT_BF_RETENTION',            (int)(getenv('SMT_BF_RETENTION')            ?: 604800));  // retensi audit login_attempts (detik), default 7 hari
+
+/* Proxy tepercaya untuk X-Forwarded-For (CSV IP atau CIDR, v4/v6).
+   KOSONG = JANGAN percaya X-Forwarded-For sama sekali (aman untuk XAMPP lokal).
+   Contoh produksi di belakang satu reverse proxy: '10.0.0.0/8,127.0.0.1'. */
+define('SMT_TRUSTED_PROXIES', getenv('SMT_TRUSTED_PROXIES') ?: '');
+
 /* ---------- Pengaturan error (M-1, M-9) ----------
    Jangan tampilkan detail error ke pengunjung; tulis ke log server. */
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING);

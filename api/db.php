@@ -7,6 +7,7 @@
    ============================================================ */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/bruteforce.php';
 
 function db() {
   static $pdo = null;
@@ -35,6 +36,11 @@ function db() {
   }
 
   try { $pdo->exec("SET SESSION innodb_lock_wait_timeout = 5"); } catch (Exception $e) {}
+
+  /* Cek daftar IP terblokir di SETIAP request (tolak 403 bila terdaftar).
+     Dijalankan sekali per request (koneksi di-cache via static). */
+  bf_guard($pdo);
+
   return $pdo;
 }
 
