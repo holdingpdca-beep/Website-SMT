@@ -1,7 +1,7 @@
 /* ============================================================
    SMT JEWELRY — Panel Admin (terhubung ke server / MySQL)
    Login diverifikasi di server, setiap perubahan otomatis
-   disimpan ke database, gambar diunggah ke folder /uploads.
+   disimpan ke database, gambar diunggah ke Alibaba OSS (lokal: folder /uploads).
    ============================================================ */
 
 let D = (typeof SMT_DEFAULT !== "undefined") ? structuredClone(SMT_DEFAULT) : {};

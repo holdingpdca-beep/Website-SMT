@@ -3,7 +3,8 @@
    SMT JEWELRY — Upload gambar (butuh login + POST + CSRF)
    Menerima gambar base64 (hasil resize di browser),
    memverifikasi bahwa isinya benar-benar gambar, menyimpannya
-   ke folder /uploads, dan mengembalikan URL-nya.
+   ke Alibaba Cloud OSS (bila OSS_BUCKET di-set) atau ke folder
+   /uploads (lokal/dev), dan mengembalikan URL-nya.
    ============================================================ */
 
 require_once __DIR__ . '/db.php';
@@ -53,17 +54,89 @@ if (!isset($allowed[$realType])) {
 }
 $ext = $allowed[$realType]; // pakai tipe sebenarnya, bukan yang diklaim
 
-$dir = __DIR__ . '/../uploads';
-if (!is_dir($dir)) @mkdir($dir, 0755, true);
-if (!is_dir($dir) || !is_writable($dir)) {
-  json_out(['ok' => false, 'error' => 'Folder uploads tidak bisa ditulis.'], 500);
-}
-
 $name = 'img_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-if (file_put_contents($dir . '/' . $name, $data) === false) {
-  error_log('SMT upload: gagal menulis ' . $name);
-  json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
+
+if (getenv('OSS_BUCKET')) {
+  $url = oss_put('uploads/' . $name, $data, $info['mime']);
+  if ($url === null) {
+    json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
+  }
+} else {
+  // Tanpa OSS (development lokal): simpan ke folder uploads/
+  $dir = __DIR__ . '/../uploads';
+  if (!is_dir($dir)) @mkdir($dir, 0755, true);
+  if (!is_dir($dir) || !is_writable($dir)) {
+    json_out(['ok' => false, 'error' => 'Folder uploads tidak bisa ditulis.'], 500);
+  }
+  if (file_put_contents($dir . '/' . $name, $data) === false) {
+    error_log('SMT upload: gagal menulis ' . $name);
+    json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
+  }
+  $url = 'uploads/' . $name;
 }
 
 admin_log(db(), 'upload');
-json_out(['ok' => true, 'url' => 'uploads/' . $name]);
+json_out(['ok' => true, 'url' => $url]);
+
+/* ---------- Alibaba Cloud OSS: PutObject (Signature V4) ----------
+   Env: OSS_REGION, OSS_BUCKET, OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET,
+        OSS_ENDPOINT, OSS_PUBLIC_BASE_URL.
+   Objek harus bisa dibaca publik lewat OSS_PUBLIC_BASE_URL (bucket
+   public-read, atau CDN di depan bucket). Return URL publik / null. */
+function oss_put($key, $body, $mime) {
+  $bucket = (string)getenv('OSS_BUCKET');
+  $region = preg_replace('#^oss-#', '', (string)getenv('OSS_REGION'));        // "oss-ap-southeast-5" → "ap-southeast-5"
+  $endpoint = preg_replace('#^https?://#', '', rtrim((string)getenv('OSS_ENDPOINT'), '/'));
+  $keyId  = (string)getenv('OSS_ACCESS_KEY_ID');
+  $secret = (string)getenv('OSS_ACCESS_KEY_SECRET');
+  $base   = rtrim((string)getenv('OSS_PUBLIC_BASE_URL'), '/');
+  if ($region === '' || $endpoint === '' || $keyId === '' || $secret === ''
+      || stripos($base, 'https://') !== 0 || !function_exists('curl_init')) {
+    error_log('SMT OSS: konfigurasi OSS_* belum lengkap / OSS_PUBLIC_BASE_URL bukan https / ekstensi curl tidak ada.');
+    return null;
+  }
+
+  $path  = str_replace('%2F', '/', rawurlencode($key));
+  $now   = gmdate('Ymd\THis\Z');
+  $date  = substr($now, 0, 8);
+  $scope = "$date/$region/oss/aliyun_v4_request";
+
+  $canonicalHeaders = "content-type:$mime\n"
+                    . "x-oss-content-sha256:UNSIGNED-PAYLOAD\n"
+                    . "x-oss-date:$now\n";
+  $canonicalRequest = "PUT\n/$bucket/$path\n\n$canonicalHeaders\n\nUNSIGNED-PAYLOAD";
+  $stringToSign = "OSS4-HMAC-SHA256\n$now\n$scope\n" . hash('sha256', $canonicalRequest);
+
+  $k = hash_hmac('sha256', $date, 'aliyun_v4' . $secret, true);
+  $k = hash_hmac('sha256', $region, $k, true);
+  $k = hash_hmac('sha256', 'oss', $k, true);
+  $k = hash_hmac('sha256', 'aliyun_v4_request', $k, true);
+  $signature = hash_hmac('sha256', $stringToSign, $k);
+
+  $ch = curl_init("https://$bucket.$endpoint/$path");
+  curl_setopt_array($ch, [
+    CURLOPT_CUSTOMREQUEST  => 'PUT',
+    CURLOPT_POSTFIELDS     => $body,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_CONNECTTIMEOUT => 10,
+    CURLOPT_TIMEOUT        => 30,
+    CURLOPT_HTTPHEADER     => [
+      "Content-Type: $mime",
+      'Cache-Control: public, max-age=31536000',   // nama file unik → aman di-cache lama
+      'x-oss-content-sha256: UNSIGNED-PAYLOAD',
+      "x-oss-date: $now",
+      "Authorization: OSS4-HMAC-SHA256 Credential=$keyId/$scope, Signature=$signature",
+      'Expect:',
+    ],
+  ]);
+  $resp = curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  $err  = curl_error($ch);
+  curl_close($ch);
+
+  if ($code !== 200) {
+    error_log("SMT OSS: PUT $key gagal (HTTP $code) $err " . substr((string)$resp, 0, 500));
+    return null;
+  }
+  return "$base/$path";
+}

@@ -11,13 +11,13 @@ dengan klik dua kali `index.html`. Ikuti langkah di **`SETUP-XAMPP.md`**:
 3. Buka `http://localhost/smt/` (publik) atau `http://localhost/smt/admin.html` (admin).
 
 ## Login Admin
-- **Tidak ada lagi password default.** Password admin awal dibuat otomatis saat
-  setup (`php api/setup.php`) dan ditampilkan sekali di terminal, atau diambil dari
-  environment variable `SMT_ADMIN_PASSWORD`.
+- **Tidak ada password default.** Password admin awal diisi dari **hash**
+  (`SMT_ADMIN_PASSWORD_HASH` di `.env`, lihat `.env.example`) saat `php api/setup.php`
+  dijalankan. Password asli tidak pernah ditulis di file.
 - Ganti password lewat menu **Pengaturan** di dalam panel admin (minimal 12 karakter;
   perlu memasukkan password lama).
-- Lupa password? Hapus baris `admin_pass_hash` di tabel `site_settings`, lalu jalankan
-  `php api/setup.php` lagi.
+- Lupa password? Buat hash baru (perintah ada di `.env.example`), lalu
+  `UPDATE site_settings SET v='<hash>' WHERE k='admin_pass_hash';`
 
 > Catatan: `SETUP-XAMPP.md` adalah panduan **lingkungan lokal (XAMPP)** untuk
 > pengembangan. Untuk produksi, ikuti `GO-LIVE-CHECKLIST.md` (server sendiri,

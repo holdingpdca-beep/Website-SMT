@@ -47,8 +47,8 @@ Jalankan setup **sekali** dari terminal untuk membuat tabel & data awal:
 ```bash
 php api/setup.php
 ```
-(Database/tabel tidak lagi dibuat otomatis di setiap request.) Perintah ini akan
-menampilkan **password admin awal** — catat, lalu ganti lewat panel admin.
+(Database/tabel tidak lagi dibuat otomatis di setiap request.) Password admin awal
+diambil dari env `SMT_ADMIN_PASSWORD_HASH` (hash, bukan password asli — lihat `.env.example`).
 
 > ⚠️ `SETUP-XAMPP.md` ini untuk **lingkungan lokal (pengembangan)**. Untuk produksi,
 > ikuti `GO-LIVE-CHECKLIST.md`: server sendiri (bukan XAMPP), user MySQL khusus via
@@ -57,8 +57,8 @@ menampilkan **password admin awal** — catat, lalu ganti lewat panel admin.
 ---
 
 ## 4. Login Admin
-- **Tidak ada password default.** Password awal muncul saat `php api/setup.php`
-  dijalankan, atau diambil dari env `SMT_ADMIN_PASSWORD`.
+- **Tidak ada password default.** Password awal diisi dari env
+  `SMT_ADMIN_PASSWORD_HASH` (hash) saat `php api/setup.php` dijalankan.
 - Ganti lewat menu **Pengaturan → Ganti Password Admin** (minimal 12 karakter,
   perlu password lama).
 
