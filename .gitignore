@@ -6,7 +6,7 @@
 GO-LIVE-CHECKLIST.md
 bukaan.txt
 
-# Password admin awal (H-2: ditulis DI LUAR webroot, bukan di sini lagi)
+# Password admin awal (versi lama setup.php; kini hanya lewat hash di .env)
 smt-initial-password.txt
 api/INITIAL-ADMIN-PASSWORD.txt
 

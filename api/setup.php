@@ -3,7 +3,8 @@
    SMT JEWELRY — Setup sekali jalan (CLI ONLY)
    Jalankan dari terminal:  php api/setup.php
    Membuat database (bila punya hak) + tabel + mengisi data awal.
-   Password admin awal: dari env SMT_ADMIN_PASSWORD, atau dibuat acak.
+   Password admin awal: dari env SMT_ADMIN_PASSWORD_HASH (hash bcrypt/argon2,
+   BUKAN password asli). Password asli tidak pernah ditulis di file/log.
    ============================================================ */
 
 if (PHP_SAPI !== 'cli') {
@@ -78,36 +79,22 @@ if ($c == 0) {
   out("Konten sudah ada, dilewati.");
 }
 
-/* 4) Seed password admin (H-2/M-7) */
+/* 4) Seed password admin dari HASH (bukan password asli) */
 $c2 = $pdo->query("SELECT COUNT(*) AS c FROM site_settings WHERE k = 'admin_pass_hash'")->fetch()['c'];
+$hashCmd = "read -rs P; printf '%s' \"\$P\" | php -r 'echo password_hash(stream_get_contents(STDIN), PASSWORD_DEFAULT), PHP_EOL;'; unset P";
 if ($c2 == 0) {
-  $plain = getenv('SMT_ADMIN_PASSWORD');
-  if ($plain) {
-    $pdo->prepare("INSERT INTO site_settings (k, v) VALUES ('admin_pass_hash', ?)")
-        ->execute([password_hash($plain, PASSWORD_DEFAULT)]);
-    out("Password admin diambil dari SMT_ADMIN_PASSWORD.");
+  $hash = (string)getenv('SMT_ADMIN_PASSWORD_HASH');
+  if ($hash !== '' && password_get_info($hash)['algo']) {
+    $pdo->prepare("INSERT INTO site_settings (k, v) VALUES ('admin_pass_hash', ?)")->execute([$hash]);
+    out("Password admin diisi dari SMT_ADMIN_PASSWORD_HASH.");
   } else {
-    $plain = bin2hex(random_bytes(9)); // 18 karakter acak
-    // JANGAN tulis ke webroot. Tulis ke LUAR webroot + log, dan tampilkan di CLI.
-    $outside = dirname(__DIR__, 2) . '/smt-initial-password.txt';
-    $wroteFile = @file_put_contents($outside,
-      "Password admin awal: $plain\nDibuat: " . date('Y-m-d H:i:s') . "\nGANTI segera lewat menu Pengaturan, lalu hapus file ini.\n") !== false;
-    $wroteLog = error_log('SMT setup: password admin awal = ' . $plain);
-    if ($wroteFile || $wroteLog) {
-      $pdo->prepare("INSERT INTO site_settings (k, v) VALUES ('admin_pass_hash', ?)")
-          ->execute([password_hash($plain, PASSWORD_DEFAULT)]);
-      out("========================================================");
-      out("PASSWORD ADMIN AWAL: $plain");
-      out("GANTI segera lewat menu Pengaturan di admin.html.");
-      if ($wroteFile) out("(Juga disimpan di: $outside — hapus setelah ganti password.)");
-      out("========================================================");
-    } else {
-      out("GAGAL mencatat password awal — hash TIDAK disimpan. Jalankan ulang setup.php.");
-    }
+    out("PERINGATAN: password admin BELUM ada" . ($hash !== '' ? " (SMT_ADMIN_PASSWORD_HASH bukan hash yang valid)." : "."));
+    out("Buat hash:   $hashCmd");
+    out("Lalu isi SMT_ADMIN_PASSWORD_HASH di .env dan jalankan ulang, atau INSERT langsung ke site_settings (lihat database.sql).");
   }
 } else {
   out("Password admin sudah ada, dilewati.");
-  out("Lupa password? Hapus baris admin_pass_hash di site_settings lalu jalankan setup.php lagi.");
+  out("Lupa password? Buat hash baru lalu UPDATE site_settings SET v='<hash>' WHERE k='admin_pass_hash'.");
 }
 
 out("Setup selesai.");
