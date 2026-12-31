@@ -8,6 +8,7 @@
    ============================================================ */
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/oss.php';
 require_post();
 require_auth();
 require_csrf();
@@ -55,6 +56,7 @@ if (!isset($allowed[$realType])) {
 $ext = $allowed[$realType]; // pakai tipe sebenarnya, bukan yang diklaim
 
 $name = 'img_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+<<<<<<< HEAD
 
 if (getenv('OSS_BUCKET')) {
   $url = oss_put('uploads/' . $name, $data, $info['mime']);
@@ -73,6 +75,34 @@ if (getenv('OSS_BUCKET')) {
     json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
   }
   $url = 'uploads/' . $name;
+=======
+$ctMap = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'];
+$contentType = $ctMap[$ext] ?? 'application/octet-stream';
+
+/* ---------- Mode cloud: simpan ke Alibaba Cloud OSS ---------- */
+if (oss_enabled()) {
+  $objectKey = (OSS_PREFIX !== '' ? OSS_PREFIX . '/' : '') . $name;
+  try {
+    $url = oss_put_object($objectKey, $data, $contentType);
+  } catch (Exception $e) {
+    error_log('SMT upload OSS: ' . $e->getMessage());
+    json_out(['ok' => false, 'error' => 'Gagal mengunggah gambar ke penyimpanan cloud.'], 502);
+  }
+  admin_log(db(), 'upload');
+  json_out(['ok' => true, 'url' => $url]);
+}
+
+/* ---------- Mode lokal (fallback): simpan ke folder /uploads ---------- */
+$dir = __DIR__ . '/../uploads';
+if (!is_dir($dir)) @mkdir($dir, 0755, true);
+if (!is_dir($dir) || !is_writable($dir)) {
+  json_out(['ok' => false, 'error' => 'Folder uploads tidak bisa ditulis.'], 500);
+}
+
+if (file_put_contents($dir . '/' . $name, $data) === false) {
+  error_log('SMT upload: gagal menulis ' . $name);
+  json_out(['ok' => false, 'error' => 'Gagal menyimpan file.'], 500);
+>>>>>>> f589e7c (Update Website SMT)
 }
 
 admin_log(db(), 'upload');

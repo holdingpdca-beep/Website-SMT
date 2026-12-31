@@ -52,7 +52,7 @@ RedirectMatch 404 /\.git
 </Files>
 
 # --- Lindungi file konfigurasi & data mentah di folder api/ (M-8) ---
-<FilesMatch "^(config|db)\.php$">
+<FilesMatch "^(config|db|oss)\.php$">
   Require all denied
 </FilesMatch>
 <FilesMatch "\.json$">

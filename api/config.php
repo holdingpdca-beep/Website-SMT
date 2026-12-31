@@ -34,6 +34,21 @@ define('DB_PASS', ($smtDbPass === false) ? '' : $smtDbPass);
 /* Sertifikat CA untuk TLS ke DB (H-3). Kosong = tanpa TLS (lokal). */
 define('DB_SSL_CA', getenv('SMT_DB_SSL_CA') ?: '');
 
+/* ---------- Penyimpanan gambar: Alibaba Cloud OSS (opsional) ----------
+   Bila SMT_OSS_ENABLED=1 dan kredensial lengkap, gambar yang diunggah admin
+   disimpan ke OSS (bucket PUBLIC-READ) lalu ditampilkan lewat URL permanen
+   https://... (tanpa signature/Expires, karena bucket publik). Bila tidak
+   aktif, upload jatuh kembali ke folder lokal /uploads.
+   PENTING: kredensial WAJIB dari environment variable — JANGAN hardcode di
+   file ini dan JANGAN commit ke git (lihat api/.env.example). */
+define('OSS_ENABLED',           in_array(strtolower((string)getenv('SMT_OSS_ENABLED')), ['1', 'true', 'on', 'yes'], true));
+define('OSS_ACCESS_KEY_ID',     getenv('SMT_OSS_ACCESS_KEY_ID') ?: '');
+define('OSS_ACCESS_KEY_SECRET', getenv('SMT_OSS_ACCESS_KEY_SECRET') ?: '');
+define('OSS_BUCKET',            getenv('SMT_OSS_BUCKET') ?: '');
+define('OSS_ENDPOINT',          getenv('SMT_OSS_ENDPOINT') ?: '');  // mis. oss-ap-southeast-5.aliyuncs.com (tanpa https:// & tanpa nama bucket)
+define('OSS_PREFIX',            trim(getenv('SMT_OSS_PREFIX') ?: 'uploads', '/'));  // folder di dalam bucket
+define('OSS_BASE_URL',          rtrim(getenv('SMT_OSS_BASE_URL') ?: '', '/'));      // opsional: domain/CDN kustom untuk menampilkan
+
 /* Timeout sesi admin (detik) */
 define('SMT_IDLE', 1800);  // 30 menit idle (M-2)
 define('SMT_ABS', 28800);  // 8 jam absolut (L-7)
